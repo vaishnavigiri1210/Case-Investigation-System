@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Management | Police System</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <style>
+        .station-page { max-width: 1400px; margin: auto; }
+        .station-stats {
+            display:grid;
+            grid-template-columns:repeat(4,minmax(0,1fr));
+            gap:16px;
+            margin:25px 0;
+        }
+        .station-stat,.station-panel {
+            background:#fff;
+            border:1px solid #e2e8f0;
+            border-radius:13px;
+            padding:20px;
+        }
+        .station-stat small { color:#64748b; font-weight:600; }
+        .station-stat strong {
+            display:block;
+            font-size:28px;
+            margin-top:10px;
+            color:#172b45;
+        }
+        .station-toolbar {
+            display:flex;
+            gap:12px;
+            flex-wrap:wrap;
+            margin-bottom:18px;
+        }
+        .station-toolbar input,.station-form input,
+        .station-form textarea,.station-form select {
+            width:100%;
+            border:1px solid #dbe2ea;
+            border-radius:8px;
+            padding:12px;
+            font:inherit;
+            background:#fff;
+        }
+        .station-toolbar input { max-width:340px; }
+        .station-btn {
+            border:0;
+            border-radius:8px;
+            padding:11px 16px;
+            cursor:pointer;
+            font-weight:700;
+            background:#2563eb;
+            color:white;
+        }
+        .station-btn.secondary { background:#e8eef7;color:#24364d; }
+        .station-btn.danger { background:#fee2e2;color:#b91c1c; }
+        .station-table-wrap { overflow-x:auto; }
+        .station-table { width:100%;border-collapse:collapse;min-width:850px; }
+        .station-table th,.station-table td {
+            padding:14px 12px;
+            text-align:left;
+            border-bottom:1px solid #edf0f4;
+            font-size:13px;
+        }
+        .station-table th { color:#64748b;background:#f8fafc; }
+        .station-table td strong { color:#172b45; }
+        .station-status {
+            display:inline-block;padding:5px 9px;border-radius:20px;
+            font-size:11px;font-weight:800;
+        }
+        .station-status.active { background:#dcfce7;color:#166534; }
+        .station-status.inactive { background:#fee2e2;color:#991b1b; }
+        .station-actions { display:flex;gap:7px; }
+        .station-actions button { padding:7px 10px;font-size:11px; }
+        .station-modal {
+            display:none;position:fixed;inset:0;background:#0f172a99;
+            z-index:1000;align-items:center;justify-content:center;padding:18px;
+        }
+        .station-modal.open { display:flex; }
+        .station-modal-content {
+            width:min(650px,100%);max-height:90vh;overflow:auto;
+            background:white;border-radius:15px;padding:25px;
+        }
+        .station-form {
+            display:grid;grid-template-columns:1fr 1fr;gap:14px;
+        }
+        .station-form .full { grid-column:1/-1; }
+        .station-form label {
+            display:block;font-size:12px;font-weight:700;
+            color:#475569;margin-bottom:7px;
+        }
+        .station-message {
+            display:none;padding:12px;border-radius:8px;margin-bottom:15px;
+            font-size:13px;
+        }
+        .station-message.show { display:block; }
+        .station-message.error { background:#fee2e2;color:#991b1b; }
+        .station-message.success { background:#dcfce7;color:#166534; }
+        .station-empty { text-align:center;padding:35px;color:#64748b; }
+        @media(max-width:900px) {
+            .station-stats { grid-template-columns:repeat(2,1fr); }
+        }
+        @media(max-width:550px) {
+            .station-stats { grid-template-columns:1fr 1fr; }
+            .station-form { grid-template-columns:1fr; }
+            .station-form .full { grid-column:auto; }
+        }
+    </style>
+
+<link rel="stylesheet" href="/assets/css/ui-shell.css">
+</head>
+
+<body class="dashboard-body">
+<script src="/assets/js/app.js"></script>
+
+<div class="dashboard-layout">
+
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">⚖</div>
+            <div>
+                <strong>POLICE SYSTEM</strong>
+                <small>Investigation Portal</small>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar">A</div>
+            <div>
+                <strong id="adminName">Administrator</strong>
+                <small>ADMIN</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-heading">MAIN MENU</span>
+            <a href="/pages/dashboard.html" class="nav-link">▦ Dashboard</a>
+            <a href="/pages/fir_management.html" class="nav-link">▤ FIR Management</a>
+            <a href="/pages/person_management.html" class="nav-link">♙ Person Records</a>
+            <a href="/pages/evidence_management.html" class="nav-link">▣ Evidence</a>
+            <a href="/pages/case_linking.html" class="nav-link">⇄ Case Linking</a>
+            <a href="/pages/graph_analysis.html" class="nav-link">⌘ Graph Analysis</a>
+            <a href="/pages/coordination.html" class="nav-link">☷ Coordination</a>
+
+            <span class="nav-heading">ADMINISTRATION</span>
+            <a href="/pages/station_management.html" class="nav-link active">⌂ Police Stations</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" id="logoutButton">↪ Logout</button>
+        </div>
+    </aside>
+
+    <main class="dashboard-main station-page">
+        <header class="dashboard-topbar">
+            <div>
+                <span class="topbar-label">ADMINISTRATION / NETWORK</span>
+                <h2>Police Station Management</h2>
+            </div>
+            <button class="station-btn" id="addStationButton">+ Add Station</button>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="section-eyebrow">MULTI-STATION CONTROL</span>
+                <h1>Police Station Network</h1>
+                <p>Manage station records, operational status and station-wise information.</p>
+            </div>
+            <div class="welcome-date" id="todayDate"></div>
+        </section>
+
+        <div id="stationMessage" class="station-message"></div>
+
+        <section class="station-stats">
+            <div class="station-stat">
+                <small>Total Stations</small>
+                <strong id="totalStations">0</strong>
+            </div>
+            <div class="station-stat">
+                <small>Active Stations</small>
+                <strong id="activeStations">0</strong>
+            </div>
+            <div class="station-stat">
+                <small>Inactive Stations</small>
+                <strong id="inactiveStations">0</strong>
+            </div>
+            <div class="station-stat">
+                <small>Total FIR Records</small>
+                <strong id="totalFirs">0</strong>
+            </div>
+        </section>
+
+        <section class="station-panel">
+            <div class="section-heading">
+                <div>
+                    <h2>Registered Police Stations</h2>
+                    <p>Search and manage stations across districts.</p>
+                </div>
+                <button class="station-btn secondary" id="refreshStations">↻ Refresh</button>
+            </div>
+
+            <div class="station-toolbar">
+                <input id="stationSearch" type="search"
+                    placeholder="Search station, code or district...">
+                <input id="districtSearch" type="search"
+                    placeholder="Filter by district...">
+            </div>
+
+            <div class="station-table-wrap">
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th>Station Code</th>
+                            <th>Station Name</th>
+                            <th>District</th>
+                            <th>Officers</th>
+                            <th>FIRs</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stationTableBody">
+                        <tr><td colspan="7" class="station-empty">Loading stations...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div class="station-modal" id="stationModal">
+    <div class="station-modal-content">
+        <div class="section-heading">
+            <div>
+                <h2 id="modalTitle">Add Police Station</h2>
+                <p>Enter official station information.</p>
+            </div>
+            <button class="station-btn secondary" id="closeModal">✕</button>
+        </div>
+
+        <form id="stationForm" class="station-form">
+            <input type="hidden" id="stationId">
+
+            <div>
+                <label for="stationCode">Station Code *</label>
+                <input id="stationCode" required maxlength="30"
+                    placeholder="e.g. PUNE-CAMP-01">
+            </div>
+
+            <div>
+                <label for="stationName">Station Name *</label>
+                <input id="stationName" required maxlength="150"
+                    placeholder="Police Station Name">
+            </div>
+
+            <div>
+                <label for="stationDistrict">District *</label>
+                <input id="stationDistrict" required maxlength="100"
+                    placeholder="District">
+            </div>
+
+            <div>
+                <label for="stationState">State</label>
+                <input id="stationState" value="Maharashtra" maxlength="100">
+            </div>
+
+            <div>
+                <label for="stationPhone">Contact Number</label>
+                <input id="stationPhone" maxlength="20">
+            </div>
+
+            <div>
+                <label for="stationEmail">Official Email</label>
+                <input id="stationEmail" type="email" maxlength="150">
+            </div>
+
+            <div class="full">
+                <label for="stationAddress">Station Address</label>
+                <textarea id="stationAddress" rows="3"></textarea>
+            </div>
+
+            <div class="full" style="display:flex;justify-content:flex-end;gap:10px">
+                <button type="button" class="station-btn secondary" id="cancelStation">Cancel</button>
+                <button type="submit" class="station-btn" id="saveStation">Save Station</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/assets/js/station_management.js"></script>
+</body>
+</html>

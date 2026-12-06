@@ -1,0 +1,275 @@
+{
+    "report_title": "Read-Only Synthetic Case Pair ML Training Report",
+    "created_at_utc": "2026-11-21T08:06:51.682167+00:00",
+    "project": "Police Case Intelligence System",
+    "sklearn_version": "1.7.2",
+    "numpy_version": "2.2.6",
+    "pandas_version": "2.3.3",
+    "validation": {
+        "dataset_path": "C:\\Users\\LENOVO\\OneDrive\\Pictures\\Desktop\\police-case-system\\ai_ml\\dataset\\ground_truth_pairs.csv",
+        "total_rows": 2000,
+        "validation_passed": true,
+        "checks": {
+            "required_columns": true,
+            "total_pair_count": true,
+            "required_text_fields": true,
+            "label_distribution": true,
+            "scenario_group_structure": true,
+            "scenario_label_consistency": true,
+            "scenario_type_consistency": true,
+            "unique_fir_pairs": true,
+            "numeric_features": true,
+            "existing_split_read_only": true
+        },
+        "label_distribution": {
+            "STRONG": 400,
+            "PARTIAL": 600,
+            "NON_MATCH": 1000
+        },
+        "scenario_group_count": 100,
+        "existing_split_distribution": {
+            "TRAIN": 1500,
+            "TEST": 500
+        }
+    },
+    "split": {
+        "random_seed": 20261121,
+        "split_method": "scenario_group_based",
+        "test_group_ratio": 0.25,
+        "train_scenario_count": 75,
+        "test_scenario_count": 25,
+        "train_pair_count": 1500,
+        "test_pair_count": 500,
+        "scenario_overlap_count": 0,
+        "train_scenarios": [
+            "N02",
+            "N03",
+            "N04",
+            "N05",
+            "N06",
+            "N10",
+            "N11",
+            "N12",
+            "N13",
+            "N15",
+            "N16",
+            "N17",
+            "N19",
+            "N20",
+            "N21",
+            "N22",
+            "N23",
+            "N24",
+            "N25",
+            "N26",
+            "N28",
+            "N30",
+            "N31",
+            "N33",
+            "N34",
+            "N35",
+            "N37",
+            "N38",
+            "N39",
+            "N40",
+            "N42",
+            "N43",
+            "N44",
+            "N45",
+            "N46",
+            "N47",
+            "N48",
+            "N50",
+            "P01",
+            "P03",
+            "P04",
+            "P05",
+            "P06",
+            "P07",
+            "P08",
+            "P09",
+            "P11",
+            "P12",
+            "P14",
+            "P15",
+            "P16",
+            "P18",
+            "P20",
+            "P22",
+            "P23",
+            "P24",
+            "P25",
+            "P27",
+            "P28",
+            "P29",
+            "S01",
+            "S02",
+            "S03",
+            "S05",
+            "S06",
+            "S09",
+            "S10",
+            "S11",
+            "S12",
+            "S14",
+            "S15",
+            "S16",
+            "S17",
+            "S19",
+            "S20"
+        ],
+        "test_scenarios": [
+            "N01",
+            "N07",
+            "N08",
+            "N09",
+            "N14",
+            "N18",
+            "N27",
+            "N29",
+            "N32",
+            "N36",
+            "N41",
+            "N49",
+            "P02",
+            "P10",
+            "P13",
+            "P17",
+            "P19",
+            "P21",
+            "P26",
+            "P30",
+            "S04",
+            "S07",
+            "S08",
+            "S13",
+            "S18"
+        ]
+    },
+    "model_comparison": {
+        "Logistic Regression": {
+            "binary": {
+                "accuracy": 0.998,
+                "precision": 0.9961685823754789,
+                "recall": 1.0,
+                "f1_score": 0.9980806142034548,
+                "roc_auc": 1.0,
+                "false_positive_rate": 0.004166666666666667,
+                "confusion_matrix": [
+                    [
+                        239,
+                        1
+                    ],
+                    [
+                        0,
+                        260
+                    ]
+                ],
+                "confusion_matrix_labels": [
+                    "NON_LINK",
+                    "LINK"
+                ],
+                "true_negative": 239,
+                "false_positive": 1,
+                "false_negative": 0,
+                "true_positive": 260
+            },
+            "multiclass": {
+                "accuracy": 0.998,
+                "macro_f1": 0.9982656841767529,
+                "confusion_matrix": [
+                    [
+                        100,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        160,
+                        0
+                    ],
+                    [
+                        0,
+                        1,
+                        239
+                    ]
+                ],
+                "class_order": [
+                    "STRONG",
+                    "PARTIAL",
+                    "NON_MATCH"
+                ]
+            }
+        },
+        "Random Forest": {
+            "binary": {
+                "accuracy": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1_score": 1.0,
+                "roc_auc": 1.0,
+                "false_positive_rate": 0.0,
+                "confusion_matrix": [
+                    [
+                        240,
+                        0
+                    ],
+                    [
+                        0,
+                        260
+                    ]
+                ],
+                "confusion_matrix_labels": [
+                    "NON_LINK",
+                    "LINK"
+                ],
+                "true_negative": 240,
+                "false_positive": 0,
+                "false_negative": 0,
+                "true_positive": 260
+            },
+            "multiclass": {
+                "accuracy": 1.0,
+                "macro_f1": 1.0,
+                "confusion_matrix": [
+                    [
+                        100,
+                        0,
+                        0
+                    ],
+                    [
+                        0,
+                        160,
+                        0
+                    ],
+                    [
+                        0,
+                        0,
+                        240
+                    ]
+                ],
+                "class_order": [
+                    "STRONG",
+                    "PARTIAL",
+                    "NON_MATCH"
+                ]
+            }
+        }
+    },
+    "selected_model": "Random Forest",
+    "output_files": {
+        "model": "C:\\Users\\LENOVO\\OneDrive\\Pictures\\Desktop\\police-case-system\\ai_ml\\models\\readonly_training_run\\case_pair_model_readonly.joblib",
+        "metadata": "C:\\Users\\LENOVO\\OneDrive\\Pictures\\Desktop\\police-case-system\\ai_ml\\models\\readonly_training_run\\case_pair_model_readonly_metadata.json",
+        "report": "C:\\Users\\LENOVO\\OneDrive\\Pictures\\Desktop\\police-case-system\\ai_ml\\models\\readonly_training_run\\ml_training_report_readonly.json",
+        "heldout_predictions": "C:\\Users\\LENOVO\\OneDrive\\Pictures\\Desktop\\police-case-system\\ai_ml\\models\\readonly_training_run\\heldout_predictions_readonly.csv"
+    },
+    "safety": {
+        "original_dataset_modified": false,
+        "mysql_database_modified": false,
+        "mysql_connection_used": false,
+        "existing_model_directory_overwritten": false,
+        "generator_executed": false,
+        "existing_validation_script_executed": false
+    },
+    "research_limitation": "All evaluation results are based on synthetic data. They must not be presented as validated real-world police case-linking performance."
+}

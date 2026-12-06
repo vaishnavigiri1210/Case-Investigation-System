@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mathematical & Intelligence Lab | Police Case System</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .mi-content {
+            width: 100%;
+            max-width: 1600px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .mi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .mi-eyebrow {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .mi-header h1 {
+            margin: 7px 0;
+            color: #0f172a;
+            font-size: clamp(24px, 3vw, 32px);
+            font-weight: 850;
+            letter-spacing: -.7px;
+        }
+
+        .mi-header p {
+            color: #64748b;
+            margin: 0;
+            max-width: 720px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .mi-refresh {
+            border: 1px solid #dbe3ef;
+            border-radius: 9px;
+            background: #fff;
+            padding: 10px 15px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .mi-refresh:hover {
+            background: #f8fafc;
+        }
+
+        .mi-refresh:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .mi-api-status {
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .mi-api-status.error {
+            color: #b91c1c;
+        }
+
+        .mi-api-status.success {
+            color: #15803d;
+        }
+
+        .mi-overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 27px;
+        }
+
+        .mi-stat-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 18px;
+            box-shadow: 0 3px 12px rgba(15,23,42,.035);
+            min-width: 0;
+        }
+
+        .mi-stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mi-stat-label {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .55px;
+            text-transform: uppercase;
+        }
+
+        .mi-stat-icon {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .mi-stat-value {
+            color: #0f172a;
+            font-size: 27px;
+            line-height: 1.2;
+            font-weight: 850;
+            margin-top: 13px;
+        }
+
+        .mi-stat-note {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .mi-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 28px 0 15px;
+        }
+
+        .mi-section-heading h2 {
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .mi-section-heading p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 4px 0 0;
+        }
+
+        .mi-module-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .mi-module-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 225px;
+            padding: 21px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 3px 12px rgba(15,23,42,.035);
+            transition:
+                transform .18s ease,
+                box-shadow .18s ease,
+                border-color .18s ease;
+        }
+
+        .mi-module-card:hover {
+            transform: translateY(-3px);
+            border-color: #93c5fd;
+            box-shadow: 0 10px 25px rgba(15,23,42,.08);
+            color: inherit;
+        }
+
+        .mi-module-card:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        .mi-module-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 21px;
+            margin-bottom: 17px;
+        }
+
+        .mi-module-card h3 {
+            color: #0f172a;
+            font-size: 15px;
+            line-height: 1.4;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .mi-module-card p {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.65;
+            margin: 0 0 17px;
+        }
+
+        .mi-module-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 13px;
+            border-top: 1px solid #f1f5f9;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .mi-module-number {
+            position: absolute;
+            top: 19px;
+            right: 19px;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .mi-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 15px 17px;
+            margin-top: 25px;
+            color: #1e40af;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .mi-notice i {
+            font-size: 17px;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 1100px) {
+            .mi-module-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .mi-overview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .mi-content {
+                padding: 15px;
+            }
+
+            .mi-module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mi-overview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .mi-stat-card {
+                padding: 14px;
+            }
+
+            .mi-stat-value {
+                font-size: 23px;
+            }
+
+            .mi-stat-label {
+                font-size: 10px;
+            }
+
+            .mi-header {
+                gap: 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .mi-overview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <script src="/assets/js/app.js"></script>
+
+    <div class="dashboard-layout">
+
+        <aside class="dashboard-sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">◉</div>
+
+                <div>
+                    <strong>POLICE SYSTEM</strong>
+                    <small>Crime Analytics</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <span class="nav-heading">ANALYTICS</span>
+
+                <a href="/dashboard.html" class="nav-link">
+                    ▦ Dashboard
+                </a>
+
+                <a href="/case_linking.html" class="nav-link">
+                    ⇄ Case Linking
+                </a>
+
+                <a href="/graph_analysis.html" class="nav-link">
+                    ⌘ Graph Analysis
+                </a>
+
+                <a href="/crime_patterns.html" class="nav-link">
+                    ◉ Crime Patterns
+                </a>
+
+                <a href="/advanced_mathematics.html" class="nav-link">
+                    ∑ Mathematics Engine
+                </a>
+
+                <a href="/math_intelligence.html"
+                   class="nav-link active"
+                   aria-current="page">
+                    <i class="bi bi-diagram-3"></i>
+                    Mathematical & Intelligence Lab
+                </a>
+
+                <a href="/intelligence_dashboard.html" class="nav-link">
+                    ▥ Intelligence Dashboard
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button class="logout-button" id="logoutButton" type="button">
+                    ↪ Logout
+                </button>
+            </div>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <div class="mi-content">
+
+                <header class="mi-header">
+
+                    <div>
+                        <div class="mi-eyebrow">
+                            DISCRETE MATHEMATICS • DATA SCIENCE • DECISION SUPPORT
+                        </div>
+
+                        <h1>Mathematical & Intelligence Lab</h1>
+
+                        <p>
+                            Explore mathematical models, investigation patterns,
+                            information analysis and decision-support techniques
+                            using the available police case records.
+                        </p>
+
+                        <div class="mi-api-status"
+                             id="apiStatus"
+                             role="status"
+                             aria-live="polite">
+                            Connecting to analysis service...
+                        </div>
+                    </div>
+
+                    <button class="mi-refresh"
+                            id="refreshOverview"
+                            type="button">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh Data
+                    </button>
+
+                </header>
+
+                <section class="mi-overview-grid"
+                         aria-label="Mathematical intelligence overview">
+
+                    <div class="mi-stat-card">
+                        <div class="mi-stat-top">
+                            <span class="mi-stat-label">Accessible FIRs</span>
+                            <span class="mi-stat-icon">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </span>
+                        </div>
+                        <div class="mi-stat-value" id="totalFirs">—</div>
+                        <div class="mi-stat-note">Based on your access scope</div>
+                    </div>
+
+                    <div class="mi-stat-card">
+                        <div class="mi-stat-top">
+                            <span class="mi-stat-label">Case Links</span>
+                            <span class="mi-stat-icon">
+                                <i class="bi bi-diagram-2"></i>
+                            </span>
+                        </div>
+                        <div class="mi-stat-value" id="totalLinks">—</div>
+                        <div class="mi-stat-note">Available case-link records</div>
+                    </div>
+
+                    <div class="mi-stat-card">
+                        <div class="mi-stat-top">
+                            <span class="mi-stat-label">Investigation Tasks</span>
+                            <span class="mi-stat-icon">
+                                <i class="bi bi-list-check"></i>
+                            </span>
+                        </div>
+                        <div class="mi-stat-value" id="totalTasks">—</div>
+                        <div class="mi-stat-note">Tasks within your access scope</div>
+                    </div>
+
+                    <div class="mi-stat-card">
+                        <div class="mi-stat-top">
+                            <span class="mi-stat-label">Investigation Events</span>
+                            <span class="mi-stat-icon">
+                                <i class="bi bi-clock-history"></i>
+                            </span>
+                        </div>
+                        <div class="mi-stat-value" id="totalEvents">—</div>
+                        <div class="mi-stat-note">Recorded investigation events</div>
+                    </div>
+
+                </section>
+
+                <div class="mi-section-heading">
+                    <div>
+                        <h2>Mathematical & Intelligence Modules</h2>
+                        <p>Select a module to open its dedicated analysis workspace.</p>
+                    </div>
+                </div>
+                
+
+<section class="mi-module-grid"
+         aria-label="Mathematical and intelligence modules">
+
+    <!-- 01: Explainable Crime Intelligence -->
+    <a class="mi-module-card" href="/pages/explainable_intelligence.html">
+        <span class="mi-module-number">01</span>
+        <div class="mi-module-icon">
+            <i class="bi bi-search"></i>
+        </div>
+        <h3>Explainable Crime Intelligence</h3>
+        <p>
+            Examine available case-link scores, matched attributes,
+            missing information and stored explanations.
+        </p>
+        <div class="mi-module-footer">
+            <span>Open Explainability</span>
+            <i class="bi bi-arrow-right"></i>
+        </div>
+    </a>
+
+    <!-- 02: Sequence Pattern Analysis -->
+    <a class="mi-module-card" href="/pages/sequential_patterns.html">
+        <span class="mi-module-number">02</span>
+        <div class="mi-module-icon">
+            <i class="bi bi-bezier2"></i>
+        </div>
+        <h3>Sequence Pattern Analysis</h3>
+        <p>
+            Analyse chronological investigation patterns from
+            available investigation event records.
+        </p>
+        <div class="mi-module-footer">
+            <span>Open Sequence Analysis</span>
+            <i class="bi bi-arrow-right"></i>
+        </div>
+    </a>
+
+    <!-- 03: Optimization & Resource Allocation -->
+    <a class="mi-module-card" href="/pages/optimization_allocation.html">
+        <span class="mi-module-number">03</span>
+        <div class="mi-module-icon">
+            <i class="bi bi-diagram-3"></i>
+        </div>
+        <h3>Optimization &amp; Resource Allocation</h3>
+        <p>
+            Analyse existing investigator workloads, tasks and
+            workload-balancing recommendations.
+        </p>
+        <div class="mi-module-footer">
+            <span>Open Optimization</span>
+            <i class="bi bi-arrow-right"></i>
+        </div>
+    </a>
+
+</section>
+
+                
+
+                <div class="mi-notice">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <div>
+                        <strong>Decision-support notice</strong>
+                        <br>
+                        Results from these modules are analytical assistance only.
+                        They do not establish guilt, verify allegations or replace
+                        authorized investigation and human review. Data visibility
+                        depends on the signed-in user's role and assigned records.
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="/assets/js/math_intelligence.js"></script>
+
+</body>
+</html>

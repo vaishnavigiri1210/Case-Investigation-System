@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Police Case Intelligence System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+    <style>
+        :root {
+            --profile-primary: #173b67;
+            --profile-secondary: #24558b;
+            --profile-bg: #f4f7fb;
+            --profile-border: #e4eaf2;
+            --profile-text: #263445;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--profile-bg);
+            color: var(--profile-text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .profile-page {
+            width: 100%;
+            padding: 28px;
+        }
+
+        .profile-heading {
+            margin-bottom: 24px;
+        }
+
+        .profile-heading h2 {
+            color: var(--profile-primary);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .profile-heading p {
+            color: #718096;
+            margin: 0;
+        }
+
+        .profile-card {
+            background: #fff;
+            border: 1px solid var(--profile-border);
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(24, 45, 75, .05);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .profile-card-header {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--profile-border);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--profile-primary);
+        }
+
+        .profile-card-body {
+            padding: 24px;
+        }
+
+        .profile-photo-section {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        .profile-photo {
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #e8eef7;
+            background: #edf2f8;
+        }
+
+        .profile-photo-placeholder {
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #e8eef7;
+            color: var(--profile-primary);
+            font-size: 42px;
+            font-weight: 700;
+            border: 4px solid #dce6f2;
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #34465c;
+            margin-bottom: 7px;
+        }
+
+        .form-control {
+            min-height: 44px;
+            border-color: #dce4ee;
+            border-radius: 8px;
+        }
+
+        .form-control:focus {
+            border-color: var(--profile-secondary);
+            box-shadow: 0 0 0 .2rem rgba(36, 85, 139, .12);
+        }
+
+        .form-control[readonly] {
+            background: #f5f7fa;
+            color: #66758a;
+        }
+
+        .btn-profile {
+            background: var(--profile-primary);
+            color: #fff;
+            border: 1px solid var(--profile-primary);
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 600;
+        }
+
+        .btn-profile:hover {
+            background: var(--profile-secondary);
+            color: #fff;
+        }
+
+        .btn-outline-profile {
+            border: 1px solid var(--profile-primary);
+            color: var(--profile-primary);
+            border-radius: 8px;
+            padding: 9px 15px;
+            font-weight: 600;
+            background: #fff;
+        }
+
+        .btn-outline-profile:hover {
+            background: #edf3fa;
+            color: var(--profile-primary);
+        }
+
+        .account-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .account-item {
+            padding: 15px;
+            background: #f7f9fc;
+            border: 1px solid var(--profile-border);
+            border-radius: 9px;
+        }
+
+        .account-item small {
+            display: block;
+            color: #718096;
+            margin-bottom: 6px;
+        }
+
+        .account-item strong {
+            color: #263c56;
+            overflow-wrap: anywhere;
+        }
+
+        #profileAlert {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .required-note {
+            color: #8492a6;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-page { padding: 16px; }
+            .profile-card-body { padding: 18px; }
+            .account-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body class="pcs-ui">
+    <!-- Existing universal app shell/sidebar is initialized by app.js -->
+    <main class="profile-page">
+        <div class="profile-heading">
+            <h2><i class="fa-solid fa-user-circle me-2"></i>My Profile</h2>
+            <p>View and manage your account information.</p>
+        </div>
+
+        <div id="profileAlert" class="alert" role="alert"></div>
+
+        <!-- Profile Photo -->
+        <section class="profile-card">
+            <div class="profile-card-header">
+                <i class="fa-solid fa-camera me-2"></i>Profile Photo
+            </div>
+
+            <div class="profile-card-body">
+                <div class="profile-photo-section">
+                    <img
+                        id="profilePhotoPreview"
+                        class="profile-photo"
+                        src=""
+                        alt="Profile photo"
+                        style="display:none;"
+                    >
+
+                    <div id="profilePhotoPlaceholder" class="profile-photo-placeholder">
+                        <span id="profilePhotoInitials">U</span>
+                    </div>
+
+                    <div>
+                        <h5 class="mb-1" id="photoUserName">Loading profile...</h5>
+                        <p class="text-muted mb-3">Upload a JPG, PNG or WEBP image.</p>
+
+                        <div class="photo-actions">
+                            <label for="profilePhotoInput" class="btn-profile" style="cursor:pointer;">
+                                <i class="fa-solid fa-upload me-1"></i> Choose Photo
+                            </label>
+
+                            <input
+                                type="file"
+                                id="profilePhotoInput"
+                                accept="image/png,image/jpeg,image/webp"
+                                hidden
+                            >
+
+                            <button type="button" id="uploadPhotoBtn" class="btn-outline-profile">
+                                Upload
+                            </button>
+
+                            <button type="button" id="removePhotoBtn" class="btn-outline-profile">
+                                <i class="fa-solid fa-trash me-1"></i> Remove
+                            </button>
+                        </div>
+
+                        <div class="required-note mt-2">Maximum recommended size: 5 MB.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Personal Information -->
+        <section class="profile-card">
+            <div class="profile-card-header">
+                <i class="fa-solid fa-id-card me-2"></i>Personal Information
+            </div>
+
+            <div class="profile-card-body">
+                <form id="profileForm" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="profileFullName" class="form-label">Full Name</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="profileFullName"
+                                name="full_name"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="profileEmail" class="form-label">Email Address</label>
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="profileEmail"
+                                name="email"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="profilePhone" class="form-label">Phone Number</label>
+                            <input
+                                type="tel"
+                                class="form-control"
+                                id="profilePhone"
+                                name="phone_number"
+                                autocomplete="tel"
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="profileBadge" class="form-label">Badge Number</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="profileBadge"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="profileRole" class="form-label">Role</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="profileRole"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="profileStation" class="form-label">Police Station</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="profileStation"
+                                readonly
+                            >
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" id="reloadProfileBtn" class="btn-outline-profile">
+                            <i class="fa-solid fa-rotate me-1"></i> Reload
+                        </button>
+
+                        <button type="submit" id="saveProfileBtn" class="btn-profile">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+                            <span id="saveProfileText">Save Changes</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Account Information -->
+        <section class="profile-card">
+            <div class="profile-card-header">
+                <i class="fa-solid fa-shield-halved me-2"></i>Account Information
+            </div>
+
+            <div class="profile-card-body">
+                <div class="account-info">
+                    <div class="account-item">
+                        <small>Account Status</small>
+                        <strong id="profileAccountStatus">Loading...</strong>
+                    </div>
+
+                    <div class="account-item">
+                        <small>Last Login</small>
+                        <strong id="profileLastLogin">Not available</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Keep the universal app shell before profile.js -->
+    <script src="/assets/js/app.js"></script>
+    <script src="/assets/js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Coordination | Police Case Intelligence System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <style>
+        .task-page {
+            padding: 24px;
+            width: 100%;
+        }
+
+        .task-card {
+            background: var(--bs-body-bg, #fff);
+            border: 1px solid var(--bs-border-color, #ddd);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .task-muted {
+            color: var(--bs-secondary-color);
+            font-size: 13px;
+        }
+
+        .task-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .task-section-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .task-status {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: var(--bs-tertiary-bg);
+        }
+
+        .task-file-list a {
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body class="pcs-ui">
+
+<div class="app-shell">
+
+    <main class="main-content">
+
+        <div class="task-page">
+
+            <header class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">
+                        Task Coordination
+                    </h1>
+                    <p class="text-secondary mb-0">
+                        Create tasks, manage assignments and review investigation submissions.
+                    </p>
+                </div>
+
+                <button class="btn btn-outline-secondary"
+                        type="button"
+                        id="refreshTasksBtn">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+                </button>
+            </header>
+
+            <div id="taskAlert" aria-live="polite"></div>
+
+            <!-- CREATE TASK: Chief / Station Officer / Admin -->
+
+            <section class="task-card d-none" id="taskCreateSection">
+
+                <h2 class="task-section-title">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Create Investigation Task
+                </h2>
+
+                <p class="task-muted mb-3">
+                    New tasks remain unassigned until an authorized officer approves an allocation recommendation.
+                </p>
+
+                <form id="createTaskForm">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6 d-none" id="stationField">
+                            <label class="form-label" for="taskStation">
+                                Police Station
+                            </label>
+                            <select class="form-select" id="taskStation">
+                                <option value="">Select station</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="taskFir">
+                                Related FIR (Optional)
+                            </label>
+                            <select class="form-select" id="taskFir">
+                                <option value="">General Task — No FIR</option>
+                            </select>
+                            <div class="form-text">
+                                Leave blank to create a general investigation task.
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label" for="taskTitle">
+                                Task Title *
+                            </label>
+                            <input class="form-control"
+                                   id="taskTitle"
+                                   maxlength="200"
+                                   required>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label" for="taskDescription">
+                                Task Description
+                            </label>
+                            <textarea class="form-control"
+                                      id="taskDescription"
+                                      rows="3"></textarea>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="taskPriority">
+                                Priority
+                            </label>
+                            <select class="form-select" id="taskPriority">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                                <option value="URGENT">Urgent</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="taskDeadline">
+                                Deadline
+                            </label>
+                            <input type="datetime-local"
+                                   class="form-control"
+                                   id="taskDeadline">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="taskSkill">
+                                Required Skill
+                            </label>
+                            <input class="form-control"
+                                   id="taskSkill"
+                                   maxlength="100"
+                                   placeholder="e.g. Digital Forensics">
+                        </div>
+
+                        <div class="col-12">
+                            <button class="btn btn-primary"
+                                    type="submit"
+                                    id="createTaskBtn">
+                                <i class="bi bi-plus-lg me-1"></i>
+                                Create Unassigned Task
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+            </section>
+
+
+            <!-- MY TASKS -->
+
+            <section class="mb-4" id="myTasksSection">
+
+                <div class="mb-3">
+                    <h2 class="task-section-title">
+                        My Assigned Tasks
+                    </h2>
+                    <p class="task-muted mb-0">
+                        Only tasks explicitly assigned to your account are shown here.
+                    </p>
+                </div>
+
+                <div id="myTasksContainer">
+                    <div class="task-card text-secondary">
+                        Loading your assigned tasks...
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- STATION TASKS: Chief / Admin -->
+
+            <section class="mb-4 d-none" id="stationTasksSection">
+
+                <div class="mb-3">
+                    <h2 class="task-section-title">
+                        Station Tasks & Completion Review
+                    </h2>
+                    <p class="task-muted mb-0">
+                        Review task assignments, progress, completion remarks and submitted documents.
+                    </p>
+                </div>
+
+                <div id="stationTasksContainer">
+                    <div class="task-card text-secondary">
+                        Loading station tasks...
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+</div>
+
+
+<!-- INVESTIGATOR COMPLETION MODAL -->
+
+<div class="modal fade" id="completionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <form id="completionForm">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Submit Task Completion
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="completionTaskId">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="completionRemarks">
+                            Work Completed / Investigation Remarks *
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="completionRemarks"
+                                  rows="4"
+                                  required
+                                  placeholder="Describe the work completed..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="recordsDetails">
+                            Records / Findings / Verification Details
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="recordsDetails"
+                                  rows="4"
+                                  placeholder="Mention records found, verified details, findings or write 'No records found'."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="completionFiles">
+                            Supporting Documents
+                        </label>
+
+                        <input type="file"
+                               class="form-control"
+                               id="completionFiles"
+                               multiple
+                               accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+
+                        <div class="form-text">
+                            Maximum 5 files. Each file must be 10 MB or smaller.
+                            Allowed: PDF, DOC, DOCX, JPG, PNG.
+                        </div>
+                    </div>
+
+                    <div id="completionError" class="text-danger small"></div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            id="submitCompletionBtn">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Submit Completion
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- CHIEF / ADMIN SUBMISSION REVIEW MODAL -->
+
+<div class="modal fade" id="submissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Task Completion Submissions
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body" id="submissionContent">
+                Loading submissions...
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/task.js"></script>
+
+</body>
+</html>

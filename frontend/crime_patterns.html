@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crime Pattern Analysis | Police Case Intelligence System</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* =========================================
+           CRIME PATTERN ANALYSIS
+        ========================================= */
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .pattern-content {
+            width: 100%;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin: 22px 0;
+        }
+
+        .pattern-card,
+        .pattern-panel {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            min-width: 0;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+        }
+
+        .pattern-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pattern-card::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            right: -25px;
+            top: -30px;
+            background: rgba(37, 99, 235, .07);
+        }
+
+        .pattern-card small {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .pattern-card strong {
+            display: block;
+            font-size: 30px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 10px;
+        }
+
+        .pattern-card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 19px;
+        }
+
+        .pattern-layout {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .pattern-panel {
+            margin-bottom: 18px;
+        }
+
+        .pattern-panel h3 {
+            margin: 0 0 7px;
+            font-size: 16px;
+            font-weight: 750;
+            color: #0f172a;
+        }
+
+        .pattern-subtitle {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 17px;
+        }
+
+        .pattern-chart {
+            width: 100%;
+            height: 280px;
+            position: relative;
+        }
+
+        .pattern-chart canvas {
+            max-width: 100%;
+        }
+
+        .pattern-bars {
+            margin: 13px 0;
+        }
+
+        .pattern-bars div:first-child {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .pattern-bars strong {
+            color: #0f172a;
+            font-weight: 750;
+        }
+
+        .pattern-track {
+            height: 9px;
+            background: #edf2f7;
+            border-radius: 20px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .pattern-track span {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            border-radius: 20px;
+            transition: width .5s ease;
+        }
+
+        .pattern-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .pattern-table td,
+        .pattern-table th {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .pattern-table th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 750;
+        }
+
+        .pattern-table td {
+            color: #334155;
+        }
+
+        .pattern-scroll {
+            overflow-x: auto;
+        }
+
+        .pattern-note {
+            padding: 15px;
+            background: #fff7ed;
+            color: #9a3412;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .pattern-note i {
+            margin-right: 7px;
+        }
+
+        .pattern-error {
+            padding: 14px 17px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .pattern-empty {
+            padding: 25px 10px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .pattern-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pattern-toolbar select,
+        .pattern-toolbar button {
+            min-height: 38px;
+            border: 1px solid #dbe3ed;
+            border-radius: 8px;
+            padding: 7px 12px;
+            background: #fff;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .pattern-toolbar button {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .pattern-toolbar button:hover {
+            background: #1d4ed8;
+        }
+
+        .pattern-toolbar select:focus {
+            outline: 2px solid #bfdbfe;
+        }
+
+        .pattern-section-heading {
+            margin: 27px 0 14px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #334155;
+            letter-spacing: .5px;
+        }
+
+        .pattern-updated {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .pattern-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        /* Investigator monthly line chart */
+
+        .investigator-trend-chart {
+            width: 100%;
+            height: 280px;
+            position: relative;
+        }
+
+        .investigator-trend-chart canvas {
+            max-width: 100%;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 900px) {
+            .pattern-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .pattern-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .pattern-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pattern-card strong {
+                font-size: 25px;
+            }
+
+            .pattern-panel {
+                padding: 15px;
+            }
+
+            .pattern-toolbar {
+                align-items: stretch;
+            }
+
+            .pattern-toolbar select,
+            .pattern-toolbar button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <script src="/assets/js/app.js"></script>
+
+    <div class="dashboard-layout">
+
+        <!-- =========================================
+             SIDEBAR
+        ========================================== -->
+
+        <aside class="dashboard-sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">◉</div>
+
+                <div>
+                    <strong>POLICE SYSTEM</strong>
+                    <small>Crime Analytics</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <span class="nav-heading">ANALYTICS</span>
+
+                <a href="/pages/dashboard.html" class="nav-link">
+                    ▦ Dashboard
+                </a>
+
+                <a href="/pages/case_linking.html" class="nav-link">
+                    ⇄ Case Linking
+                </a>
+
+                <a href="/pages/graph_analysis.html" class="nav-link">
+                    ⌘ Graph Analysis
+                </a>
+
+                <a href="/pages/crime_patterns.html" class="nav-link active">
+                    ◉ Crime Patterns
+                </a>
+
+                <a href="/pages/advanced_mathematics.html" class="nav-link">
+                    ∑ Mathematics Engine
+                </a>
+
+                <a href="/pages/intelligence_dashboard.html" class="nav-link">
+                    ▥ Intelligence Dashboard
+                </a>
+
+                <span class="nav-heading">ADMINISTRATION</span>
+
+                <a href="/pages/station_management.html" class="nav-link">
+                    ⌂ Police Stations
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button class="logout-button" id="logoutButton">
+                    ↪ Logout
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- =========================================
+             MAIN CONTENT
+        ========================================== -->
+
+        <main class="dashboard-main">
+
+            <div class="pattern-content">
+
+                <!-- TOPBAR -->
+
+                <header class="dashboard-topbar">
+
+                    <div>
+                        <span class="topbar-label">
+                            TEMPORAL + SPATIAL ANALYTICS
+                        </span>
+
+                        <h2>Crime Pattern Analysis</h2>
+                    </div>
+
+                    <div class="pattern-toolbar">
+
+                        <select id="periodSelect">
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+
+                            <option value="365" selected>
+                                Last 365 Days
+                            </option>
+
+                            <option value="1095">Last 3 Years</option>
+                        </select>
+
+                        <button id="refreshButton" type="button">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            Refresh
+                        </button>
+
+                    </div>
+
+                </header>
+
+
+                <!-- WELCOME SECTION -->
+
+                <section class="welcome-section">
+
+                    <div>
+
+                        <span class="section-eyebrow">
+                            CRIME DATA INTELLIGENCE
+                        </span>
+
+                        <h1>Temporal & Spatial Patterns</h1>
+
+                        <p>
+                            Explore FIR frequencies, crime categories,
+                            officer-wise registrations, time patterns,
+                            location clusters and station comparisons.
+                        </p>
+
+                        <span class="pattern-badge">
+                            <i class="bi bi-shield-check"></i>
+                            Role-based analytical access
+                        </span>
+
+                    </div>
+
+                    <div>
+                        <div class="welcome-date" id="updatedAt"></div>
+
+                        <div class="pattern-updated">
+                            Data based on available FIR records
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- ERROR MESSAGE -->
+
+                <div
+                    id="patternError"
+                    class="pattern-error"
+                    hidden>
+                </div>
+
+
+                <!-- =====================================
+                     KPI CARDS
+                ====================================== -->
+
+                <h3 class="pattern-section-heading">
+                    OVERVIEW STATISTICS
+                </h3>
+
+                <section class="pattern-grid">
+
+                    <!-- ALL-TIME ROLE-VISIBLE FIR COUNT -->
+
+                    <div class="pattern-card">
+
+                        <div class="pattern-card-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <small>TOTAL FIRs / CASES</small>
+
+                        <strong id="totalRecords">0</strong>
+
+                    </div>
+
+
+                    <!-- CRIME CATEGORIES -->
+
+                    <div class="pattern-card">
+
+                        <div class="pattern-card-icon">
+                            <i class="bi bi-grid"></i>
+                        </div>
+
+                        <small>CRIME CATEGORIES</small>
+
+                        <strong id="crimeTypes">0</strong>
+
+                    </div>
+
+
+                    <!-- MISSING GPS -->
+
+                    <div class="pattern-card">
+
+                        <div class="pattern-card-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <small>RECORDS WITHOUT GPS</small>
+
+                        <strong id="missingGps">0</strong>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =====================================
+                     CRIME CATEGORY + ROLE ANALYSIS
+                ====================================== -->
+
+                <h3 class="pattern-section-heading">
+                    CRIME AND OFFICER ANALYTICS
+                </h3>
+
+                <div class="pattern-layout">
+
+                    <!-- CRIME CATEGORY -->
+
+                    <section class="pattern-panel">
+
+                        <h3>
+                            <i class="bi bi-pie-chart me-2"></i>
+                            Crime Category Distribution
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Category-wise distribution of registered FIRs
+                        </div>
+
+                        <div class="pattern-chart">
+                            <canvas id="categoryPieChart"></canvas>
+                        </div>
+
+                        <div
+                            id="categoryChartEmpty"
+                            class="pattern-empty"
+                            hidden>
+                            No crime category data available.
+                        </div>
+
+                    </section>
+
+
+                    <!-- INVESTIGATOR MONTHLY LINE CHART -->
+
+                    <section
+                        class="pattern-panel"
+                        id="investigatorTrendPanel"
+                        hidden>
+
+                        <h3>
+                            <i class="bi bi-graph-up-arrow me-2"></i>
+                            Monthly FIR Registration Trend
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Month-wise FIR registrations for FIRs assigned
+                            to the logged-in Investigator.
+                        </div>
+
+                        <div class="investigator-trend-chart">
+                            <canvas id="monthlyRegistrationChart"></canvas>
+                        </div>
+
+                        <div
+                            id="investigatorTrendEmpty"
+                            class="pattern-empty"
+                            hidden>
+                            No monthly registration data available.
+                        </div>
+
+                    </section>
+
+
+                    <!-- OFFICER-WISE ANALYSIS -->
+
+                    <section
+                        class="pattern-panel"
+                        id="officerAnalysisPanel"
+                        hidden>
+
+                        <h3>
+                            <i class="bi bi-person-badge me-2"></i>
+                            Officer-wise FIR Analysis
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Admin: FIR registrations by Chief Officers.
+                            Chief Officer: current FIR assignments of
+                            Investigators in your station.
+                        </div>
+
+                        <div id="officerBars">
+
+                            <div class="pattern-empty">
+                                Loading officer statistics...
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     TEMPORAL CRIME ANALYSIS
+                ====================================== -->
+
+                <h3 class="pattern-section-heading">
+                    TEMPORAL CRIME ANALYSIS
+                </h3>
+
+                <div class="pattern-layout">
+
+                    <!-- INCIDENT TYPE -->
+
+                    <section class="pattern-panel">
+
+                        <h3>
+                            <i class="bi bi-bar-chart me-2"></i>
+                            Incident Type Distribution
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Frequency of recorded incident types
+                        </div>
+
+                        <div id="incidentBars"></div>
+
+                    </section>
+
+
+                    <!-- MONTHLY REGISTRATION -->
+
+                    <section class="pattern-panel">
+
+                        <h3>
+                            <i class="bi bi-graph-up me-2"></i>
+                            Monthly FIR Registration Trends
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Month-wise FIR registration frequency
+                        </div>
+
+                        <div id="monthlyBars"></div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     WEEKDAY + HOURLY ANALYSIS
+                ====================================== -->
+
+                <div class="pattern-layout">
+
+                    <!-- WEEKDAY -->
+
+                    <section class="pattern-panel">
+
+                        <h3>
+                            <i class="bi bi-calendar-week me-2"></i>
+                            Weekday Distribution
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            FIR incident frequency by weekday
+                        </div>
+
+                        <div id="weekdayBars"></div>
+
+                    </section>
+
+
+                    <!-- HOURLY -->
+
+                    <section class="pattern-panel">
+
+                        <h3>
+                            <i class="bi bi-clock me-2"></i>
+                            Hourly Distribution
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Recorded incident frequency by hour
+                        </div>
+
+                        <div id="hourlyBars"></div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     SPATIAL + BEHAVIOURAL ANALYSIS
+                ====================================== -->
+
+                <h3 class="pattern-section-heading">
+                    SPATIAL AND BEHAVIOURAL ANALYSIS
+                </h3>
+
+                <div class="pattern-layout">
+
+                    <!-- LOCATION -->
+
+                    <section class="pattern-panel">
+
+                        <h3>
+                            <i class="bi bi-geo-alt me-2"></i>
+                            Location Frequency
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Frequently recorded incident locations
+                        </div>
+
+                        <div id="locationBars"></div>
+
+                    </section>
+
+
+                    <!-- MODUS OPERANDI -->
+
+                    <section class="pattern-panel">
+
+                        <h3>
+                            <i class="bi bi-search me-2"></i>
+                            Repeated Modus Operandi Keywords
+                        </h3>
+
+                        <div class="pattern-subtitle">
+                            Frequently occurring keywords in recorded
+                            descriptions
+                        </div>
+
+                        <div id="modusBars"></div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- =====================================
+                     COORDINATE HOTSPOTS
+                ====================================== -->
+
+                <section class="pattern-panel">
+
+                    <h3>
+                        <i class="bi bi-pin-map me-2"></i>
+                        Approximate Coordinate Hotspots
+                    </h3>
+
+                    <div class="pattern-subtitle">
+                        Recorded latitude and longitude grouped into
+                        approximate 0.01-degree grid cells.
+                    </div>
+
+                    <div class="pattern-scroll">
+
+                        <table class="pattern-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Latitude</th>
+                                    <th>Longitude</th>
+                                    <th>FIR Count</th>
+                                    <th>Stations</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="hotspotRows">
+
+                                <tr>
+                                    <td colspan="5">
+                                        Loading hotspot information...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =====================================
+                     STATION COMPARISON
+                     ADMIN ONLY
+                ====================================== -->
+
+                <section
+                    class="pattern-panel"
+                    id="stationComparisonPanel"
+                    hidden>
+
+                    <h3>
+                        <i class="bi bi-buildings me-2"></i>
+                        Station-wise Crime Comparison
+                    </h3>
+
+                    <div class="pattern-subtitle">
+                        Police station FIR distribution and status
+                        comparison across all police stations.
+                    </div>
+
+                    <div class="pattern-scroll">
+
+                        <table class="pattern-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Station</th>
+                                    <th>District</th>
+                                    <th>Total FIRs</th>
+                                    <th>Registered</th>
+                                    <th>Under Investigation</th>
+                                    <th>Pending</th>
+                                    <th>Solved</th>
+                                    <th>Closed</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="stationRows">
+
+                                <tr>
+                                    <td colspan="8">
+                                        Loading station comparison...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =====================================
+                     ANALYTICAL LIMITATIONS
+                ====================================== -->
+
+                <div class="pattern-note">
+
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+
+                    <strong>Analytical Limitations:</strong>
+
+                    A high FIR count, repeated keyword or geographical
+                    concentration does not prove a crime pattern,
+                    common offender, motive or connection between cases.
+
+                    These analytical results are decision-support
+                    indicators for authorized officers and require
+                    human verification.
+
+                    Missing information is not automatically inferred.
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- =============================================
+         SCRIPTS
+    ============================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="/assets/js/crime_patterns.js"></script>
+
+</body>
+
+</html>

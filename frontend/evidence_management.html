@@ -1,0 +1,1339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Evidence Management | Police Investigation System</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #14243a;
+            --navy-light: #203d60;
+            --primary: #285786;
+            --background: #f3f6fa;
+            --border: #e4eaf1;
+            --muted: #748196;
+            --text: #25364b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, sans-serif;
+        }
+
+        .evidence-page {
+            max-width: 1550px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: var(--navy);
+            font-size: 27px;
+            font-weight: 800;
+            margin: 0 0 7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .header-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 7px;
+            background: #e8eff7;
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .content-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 23px;
+            box-shadow: 0 3px 14px rgba(20,36,58,.035);
+        }
+
+        .card-header-custom {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+        .card-title {
+            color: var(--navy);
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .card-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .section-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: #edf3fa;
+            color: var(--primary);
+            border-radius: 10px;
+            font-size: 19px;
+        }
+
+        .form-label {
+            color: #394b61;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #d04444;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 44px;
+            border: 1px solid #dce4ed;
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #527ca5;
+            box-shadow: 0 0 0 3px rgba(40,87,134,.10);
+        }
+
+        .form-control[readonly] {
+            background: #f2f5f9;
+        }
+
+        textarea.form-control {
+            min-height: 95px;
+            resize: vertical;
+        }
+
+        .field-help {
+            color: #8491a2;
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .fir-preview {
+            background: #f5f8fc;
+            border: 1px solid #e0e8f1;
+            border-radius: 9px;
+            padding: 15px;
+        }
+
+        .fir-preview-heading {
+            color: #60758e;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            margin-bottom: 12px;
+        }
+
+        .fir-preview-label {
+            color: #8995a5;
+            font-size: 10px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .fir-preview-value {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .btn-primary-custom {
+            min-height: 43px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--navy);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .btn-primary-custom:hover:not(:disabled) {
+            background: var(--navy-light);
+            color: #fff;
+        }
+
+        .btn-primary-custom:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .btn-light-custom {
+            min-height: 39px;
+            padding: 0 14px;
+            border: 1px solid #dce4ed;
+            border-radius: 7px;
+            background: #fff;
+            color: #43556c;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .btn-light-custom:hover {
+            background: #f4f7fa;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .evidence-table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .evidence-table thead th {
+            padding: 14px;
+            background: #f5f7fa;
+            color: #627187;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .evidence-table tbody td {
+            padding: 14px;
+            border-bottom: 1px solid #edf0f4;
+            color: #43536a;
+            vertical-align: middle;
+        }
+
+        .evidence-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .evidence-table tbody tr:hover {
+            background: #fafbfd;
+        }
+
+        .evidence-title-cell {
+            color: var(--navy) !important;
+            font-weight: 750;
+        }
+
+        .type-badge,
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #edf3fa;
+            color: #315b83;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #fff4dc;
+            color: #93620b;
+        }
+
+        .status-approved {
+            background: #e4f5eb;
+            color: #207245;
+        }
+
+        .status-rejected {
+            background: #fde9e9;
+            color: #a83232;
+        }
+
+        .status-completed {
+            background: #e8eff7;
+            color: #315b83;
+        }
+
+        .action-link {
+            border: 0;
+            padding: 3px 5px;
+            background: transparent;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+        .action-link:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            padding: 35px 15px !important;
+            text-align: center;
+            color: #8995a5 !important;
+        }
+
+        .empty-state i {
+            display: block;
+            margin-bottom: 9px;
+            color: #aab6c5;
+            font-size: 25px;
+        }
+
+        .message-area {
+            display: none;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid #e6ebf1;
+            border-radius: 8px;
+            background: #f6f8fb;
+            color: #66758a;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .security-note i {
+            color: #416b94;
+            font-size: 15px;
+        }
+
+        .station-result {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            margin-bottom: 12px;
+        }
+
+        .station-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .station-name {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .evidence-ref {
+            color: #52708f;
+            font-size: 11px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .result-meta {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .request-card {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+
+        .request-card h3 {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 800;
+            margin: 0 0 7px;
+        }
+
+        .request-card p {
+            color: #64748b;
+            font-size: 11px;
+            margin: 5px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .btn-approve,
+        .btn-reject {
+            border: 0;
+            border-radius: 6px;
+            padding: 8px 13px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .btn-approve {
+            background: #e4f5eb;
+            color: #207245;
+        }
+
+        .btn-reject {
+            background: #fde9e9;
+            color: #a83232;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: #edf0f4;
+            margin: 22px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .special-evidence-info {
+            background: #f0f6fc;
+            border: 1px solid #dce8f5;
+            border-radius: 9px;
+            padding: 15px;
+            color: #405d7b;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .special-evidence-info strong {
+            color: var(--navy);
+        }
+
+        /* CROSS-STATION DISCOVERY */
+
+        .discovery-panel {
+            background: #f8fafd;
+            border: 1px solid #e2eaf3;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .discovery-preview {
+            background: #f0f6fc;
+            border: 1px solid #dce8f5;
+            border-radius: 9px;
+            padding: 16px;
+            color: #405d7b;
+            font-size: 12px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .discovery-preview strong {
+            color: var(--navy);
+        }
+
+        .discovery-result-card {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 17px;
+            margin-top: 12px;
+            background: #fff;
+        }
+
+        .discovery-result-card h3 {
+            color: var(--navy);
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .discovery-score {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #e8eff7;
+            color: #315b83;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .discovery-match-details {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 768px) {
+            .evidence-page {
+                padding: 17px;
+            }
+
+            .content-card {
+                padding: 18px;
+            }
+
+            .toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<script src="/assets/js/app.js"></script>
+
+<main class="evidence-page">
+
+    <!-- PAGE HEADER -->
+
+    <header class="page-header">
+
+        <div class="page-heading">
+            <h1>Evidence Management</h1>
+
+            <p>
+                Secure evidence storage, station-level access and
+                cross-station investigation coordination.
+            </p>
+        </div>
+
+        <div class="header-label">
+            <i class="bi bi-shield-lock-fill"></i>
+            AUTHORIZED STATION ACCESS
+        </div>
+
+    </header>
+
+    <div
+        id="pageMessage"
+        class="alert message-area"
+        role="alert"
+        aria-live="polite">
+    </div>
+
+
+    <!-- 1. NORMAL EVIDENCE UPLOAD -->
+
+    <section class="content-card" id="uploadSection">
+
+        <div class="card-header-custom">
+
+            <div>
+                <h2 class="card-title">
+                    Upload Investigation Evidence
+                </h2>
+
+                <p class="card-subtitle">
+                    Add evidence to an FIR registered at your police station.
+                </p>
+            </div>
+
+            <div class="section-icon">
+                <i class="bi bi-cloud-arrow-up"></i>
+            </div>
+
+        </div>
+
+        <form id="evidenceForm" enctype="multipart/form-data">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <label for="firId" class="form-label">
+                        Select Registered FIR
+                        <span class="required">*</span>
+                    </label>
+
+                    <select id="firId" class="form-select" required>
+                        <option value="">Loading registered FIRs...</option>
+                    </select>
+
+                    <div class="field-help">
+                        Only FIRs accessible to your police station are displayed.
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label for="firNumber" class="form-label">
+                        FIR Number
+                    </label>
+
+                    <input
+                        id="firNumber"
+                        class="form-control"
+                        readonly
+                        placeholder="Automatically fetched">
+
+                </div>
+
+                <div class="col-12">
+
+                    <label for="firTitle" class="form-label">
+                        FIR Case Title
+                    </label>
+
+                    <input
+                        id="firTitle"
+                        class="form-control"
+                        readonly
+                        placeholder="Select an FIR">
+
+                </div>
+
+                <div class="col-12">
+
+                    <div class="fir-preview">
+
+                        <div class="fir-preview-heading">
+                            <i class="bi bi-file-earmark-text me-1"></i>
+                            SELECTED FIR DETAILS
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <div class="fir-preview-label">FIR Number</div>
+                                <div class="fir-preview-value" id="previewFirNumber">
+                                    Not selected
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="fir-preview-label">Case Title</div>
+                                <div class="fir-preview-value" id="previewFirTitle">
+                                    Not selected
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label for="evidenceTitle" class="form-label">
+                        Evidence Title
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        id="evidenceTitle"
+                        class="form-control"
+                        maxlength="200"
+                        placeholder="e.g. CCTV Footage - Main Road"
+                        required>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label for="evidenceType" class="form-label">
+                        Evidence Category
+                        <span class="required">*</span>
+                    </label>
+
+                    <select id="evidenceType" class="form-select" required>
+                        <option value="">Select category</option>
+                        <option value="IMAGE">Image</option>
+                        <option value="VIDEO">Video</option>
+                        <option value="DOCUMENT">Document</option>
+                        <option value="AUDIO">Audio</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+
+                </div>
+
+                <div class="col-12">
+
+                    <label for="evidenceFile" class="form-label">
+                        Evidence File
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        id="evidenceFile"
+                        type="file"
+                        class="form-control"
+                        required>
+
+                    <div class="field-help">
+                        Maximum file size: 20 MB.
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <label for="description" class="form-label">
+                        Evidence Description / Remarks
+                    </label>
+
+                    <textarea
+                        id="description"
+                        class="form-control"
+                        maxlength="2000"
+                        placeholder="Enter source, location or investigation remarks..."></textarea>
+
+                </div>
+
+                <div class="col-12">
+
+                    <div class="security-note">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>
+                            The evidence reference number is generated by the
+                            server after upload. Evidence remains under the
+                            custody of the station that uploaded it.
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <button
+                        type="submit"
+                        id="uploadButton"
+                        class="btn-primary-custom"
+                        disabled>
+
+                        <i class="bi bi-cloud-arrow-up me-2"></i>
+                        Upload Evidence
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+    <!-- 3. MY STATION EVIDENCE RECORDS -->
+
+    <section class="content-card" id="recordsSection">
+
+        <div class="card-header-custom">
+
+            <div>
+                <h2 class="card-title">My Station Evidence Records</h2>
+
+                <p class="card-subtitle">
+                    Evidence uploaded and held by your police station.
+                </p>
+            </div>
+
+            <div class="section-icon">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+
+        </div>
+
+        <div class="toolbar">
+
+            <div>
+                <label for="filterFirId" class="form-label">Filter by FIR</label>
+
+                <select id="filterFirId" class="form-select">
+                    <option value="">Select an FIR</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="searchEvidence" class="form-label">Search Evidence</label>
+
+                <input
+                    id="searchEvidence"
+                    type="search"
+                    class="form-control"
+                    placeholder="Search reference, title or filename...">
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <span id="recordsCount" class="field-help">
+                0 evidence records
+            </span>
+
+            <button type="button" id="refreshEvidence" class="btn-light-custom">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+
+        </div>
+
+        <div class="table-container">
+
+            <table class="evidence-table">
+
+                <thead>
+                    <tr>
+                        <th>Evidence Reference</th>
+                        <th>FIR Number</th>
+                        <th>Evidence Title</th>
+                        <th>Category</th>
+                        <th>File Name</th>
+                        <th>Uploaded At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="evidenceTableBody">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="bi bi-folder2-open"></i>
+                            Select an FIR to view evidence.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+   
+
+
+    <!-- 5. USE ANOTHER STATION'S EVIDENCE FOR DISCOVERY -->
+
+    <section
+        class="content-card"
+        id="crossStationDiscoverySection"
+        data-role-access="STATION_OFFICER,INVESTIGATOR">
+
+        <div class="card-header-custom">
+
+            <div>
+                <h2 class="card-title">
+                    Use Another Station's Evidence for Cross-Station Discovery
+                </h2>
+
+                <p class="card-subtitle">
+                    Select unlinked evidence held by another police station
+                    and discover potentially related FIRs in your station.
+                </p>
+            </div>
+
+            <div class="section-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+
+        </div>
+
+        <div class="discovery-panel">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label
+                        for="discoveryStationSelect"
+                        class="form-label">
+
+                        Select Source Police Station
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <select
+                        id="discoveryStationSelect"
+                        class="form-select">
+
+                        <option value="">
+                            Loading available stations...
+                        </option>
+
+                    </select>
+
+                    <div class="field-help">
+                        Select the station holding the evidence you want to use.
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label
+                        for="discoveryEvidenceSelect"
+                        class="form-label">
+
+                        Select Evidence
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <select
+                        id="discoveryEvidenceSelect"
+                        class="form-select"
+                        disabled>
+
+                        <option value="">
+                            Select a police station first
+                        </option>
+
+                    </select>
+
+                    <div class="field-help">
+                        Only eligible evidence from another station should be listed.
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <div
+                        id="discoveryEvidencePreview"
+                        class="discovery-preview"
+                        style="display:none;">
+
+                    </div>
+
+                </div>
+
+                <div class="col-12 d-flex gap-2 flex-wrap">
+
+                    <button
+                        type="button"
+                        id="refreshDiscoveryEvidence"
+                        class="btn-light-custom">
+
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Refresh Available Evidence
+
+                    </button>
+
+                    <button
+                        type="button"
+                        id="discoverSelectedEvidence"
+                        class="btn-primary-custom"
+                        disabled>
+
+                        <i class="bi bi-search me-2"></i>
+                        Discover Related FIRs
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div
+            id="crossStationDiscoveryMessage"
+            class="mt-3"
+            aria-live="polite">
+        </div>
+
+        <div
+            id="crossStationDiscoveryResults"
+            class="mt-3">
+
+            <div class="empty-state">
+                <i class="bi bi-diagram-3"></i>
+                Select another station and its evidence to begin discovery.
+            </div>
+
+        </div>
+
+        <div class="security-note mt-3">
+
+            <i class="bi bi-shield-lock-fill"></i>
+
+            <span>
+                The selected evidence is used as a discovery reference.
+                Selecting it does not grant permission to download or view
+                the original evidence file. Evidence-sharing access requires
+                approval from the custodian station's Chief Officer.
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- 6. CROSS-STATION EVIDENCE LOOKUP -->
+
+   
+
+
+    <!-- 7. SENT EVIDENCE ACCESS REQUESTS -->
+
+    <section
+        class="content-card"
+        id="sentRequestsSection"
+        data-role-access="STATION_OFFICER,INVESTIGATOR">
+
+        <div class="card-header-custom">
+
+            <div>
+                <h2 class="card-title">Evidence Access Requests Sent</h2>
+
+                <p class="card-subtitle">
+                    Track evidence access requests submitted by your station.
+                </p>
+            </div>
+
+            <div class="section-icon">
+                <i class="bi bi-send"></i>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end mb-3">
+
+            <button type="button" id="refreshSentRequests" class="btn-light-custom">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+
+        </div>
+
+        <div id="sentRequestsList">
+            <div class="empty-state">
+                <i class="bi bi-hourglass-split"></i>
+                Loading requests...
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- 8. INCOMING REQUESTS - CHIEF OFFICER ONLY -->
+
+    <section
+        class="content-card hidden"
+        id="receivedRequestsSection"
+        data-role-access="STATION_OFFICER">
+
+        <div class="card-header-custom">
+
+            <div>
+                <h2 class="card-title">Incoming Evidence Requests</h2>
+
+                <p class="card-subtitle">
+                    Review requests for evidence held by your police station.
+                    Only the holding station's Chief Officer can approve or reject.
+                </p>
+            </div>
+
+            <div class="section-icon">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end mb-3">
+
+            <button type="button" id="refreshReceivedRequests" class="btn-light-custom">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+
+        </div>
+
+        <div id="receivedRequestsList">
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                Loading incoming requests...
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- 9. APPROVED SHARED EVIDENCE -->
+
+    <section
+        class="content-card hidden"
+        id="sharedEvidenceSection"
+        data-role-access="STATION_OFFICER">
+
+        <div class="card-header-custom">
+
+            <div>
+                <h2 class="card-title">Evidence Shared With This Station</h2>
+
+                <p class="card-subtitle">
+                    Evidence access approved for your station's Chief Officer.
+                    Download access is subject to server-side authorization.
+                </p>
+            </div>
+
+            <div class="section-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+        </div>
+
+        <div id="sharedEvidenceList">
+            <div class="empty-state">
+                <i class="bi bi-shield-lock"></i>
+                Loading approved shared evidence...
+            </div>
+        </div>
+
+    </section>
+<!-- =====================================================
+     10. MY STATION EVIDENCE REGISTER
+====================================================== -->
+
+<section
+    class="content-card"
+    id="allStationEvidenceSection"
+    data-role-access="STATION_OFFICER,INVESTIGATOR">
+
+    <div class="card-header-custom">
+
+        <div>
+            <h2 class="card-title">
+                My Station Evidence Register
+            </h2>
+
+            <p class="card-subtitle">
+                View evidence metadata uploaded and held by your
+                police station. Records belonging to other
+                police stations are not displayed here.
+            </p>
+        </div>
+
+        <div class="section-icon">
+            <i class="bi bi-folder2-open"></i>
+        </div>
+
+    </div>
+
+    <!-- FILTERS -->
+
+    <div class="row g-3 mb-3">
+
+        <div class="col-md-6">
+
+            <label
+                for="allStationEvidenceStatusFilter"
+                class="form-label">
+
+                Filter by Link Status
+
+            </label>
+
+            <select
+                id="allStationEvidenceStatusFilter"
+                class="form-select">
+
+                <option value="">All Statuses</option>
+                <option value="UNLINKED">Unlinked</option>
+                <option value="SUGGESTED">Suggested</option>
+                <option value="VERIFIED">Verified</option>
+                <option value="REJECTED">Rejected</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <label
+                for="allStationEvidenceSearch"
+                class="form-label">
+
+                Search Evidence
+
+            </label>
+
+            <input
+                type="search"
+                id="allStationEvidenceSearch"
+                class="form-control"
+                placeholder="Search reference, FIR, title or filename...">
+
+        </div>
+
+    </div>
+
+    <!-- COUNT AND REFRESH -->
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-2 mb-3">
+
+        <span
+            id="allStationEvidenceCount"
+            class="field-help">
+
+            Loading your station evidence records...
+
+        </span>
+
+        <button
+            type="button"
+            id="refreshAllStationEvidence"
+            class="btn-light-custom">
+
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh Records
+
+        </button>
+
+    </div>
+
+    <!-- EVIDENCE TABLE -->
+
+    <div class="table-container">
+
+        <table class="evidence-table">
+
+            <thead>
+
+                <tr>
+                    <th>Evidence Reference</th>
+                    <th>Police Station</th>
+                    <th>FIR Number</th>
+                    <th>Evidence Title</th>
+                    <th>Category</th>
+                    <th>File Name</th>
+                    <th>Link Status</th>
+                    <th>Uploaded At</th>
+                     <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="allStationEvidenceTableBody">
+
+                <tr>
+                    <td colspan="8" class="empty-state">
+
+                        <i class="bi bi-folder2-open"></i>
+
+                        Loading your station evidence records...
+
+                    </td>
+                </tr>
+
+            </tbody>
+        
+          
+        </table>
+
+    </div>
+
+    <!-- SECURITY NOTE -->
+
+    <div class="security-note mt-3">
+
+        <i class="bi bi-shield-lock-fill"></i>
+
+        <span>
+            This register displays metadata of evidence held
+            by your police station only. It does not provide
+            access to files held by other police stations.
+            Evidence download and deletion permissions are
+            enforced by the backend.
+        </span>
+
+    </div>
+
+</section>
+
+    <!-- SECURITY FOOTER -->
+
+    <div class="security-note mb-4">
+
+        <i class="bi bi-shield-lock-fill"></i>
+
+        <span>
+            Evidence access is controlled by station-level permissions.
+            Cross-station approval grants authorized access only; it does
+            not transfer evidence custody or change the original FIR owner.
+            All protected operations must be validated by the backend.
+        </span>
+
+    </div>
+
+</main>
+
+<script src="/assets/js/evidence_management.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+{
+    "model_name": "logistic_regression",
+    "model_version": "2.0.0",
+    "created_at_utc": "2026-11-23T17:24:39.698720+00:00",
+    "target_definition": "Two FIRs share at least one linked SUSPECT/ACCUSED person ID or one linked vehicle ID.",
+    "prediction_meaning": "Context-based candidate score for officer review. It is not proof of identity, guilt, or involvement.",
+    "feature_columns": [
+        "location_similarity",
+        "city_match",
+        "district_match",
+        "modus_operandi_similarity",
+        "incident_type_match",
+        "crime_category_match",
+        "description_similarity",
+        "incident_time_similarity",
+        "incident_date_similarity",
+        "available_feature_ratio",
+        "missing_feature_count",
+        "priority_match"
+    ],
+    "explanation_only_columns": [
+        "persons_similarity",
+        "suspects_similarity",
+        "vehicles_similarity"
+    ],
+    "all_feature_columns": [
+        "location_similarity",
+        "city_match",
+        "district_match",
+        "modus_operandi_similarity",
+        "incident_type_match",
+        "crime_category_match",
+        "description_similarity",
+        "incident_time_similarity",
+        "incident_date_similarity",
+        "available_feature_ratio",
+        "missing_feature_count",
+        "priority_match",
+        "persons_similarity",
+        "suspects_similarity",
+        "vehicles_similarity",
+        "station_match"
+    ],
+    "threshold": 0.5,
+    "random_state": 42,
+    "test_size": 0.2,
+    "negative_to_positive_ratio": 5,
+    "fir_count": 800,
+    "fir_person_link_count": 1592,
+    "fir_vehicle_link_count": 794,
+    "component_count": 104,
+    "training_fir_count": 639,
+    "testing_fir_count": 161,
+    "training_pair_count": 13236,
+    "testing_pair_count": 3324,
+    "training_class_distribution": {
+        "0": 11030,
+        "1": 2206
+    },
+    "testing_class_distribution": {
+        "0": 2770,
+        "1": 554
+    },
+    "metrics": {
+        "logistic_regression": {
+            "accuracy": 0.43200962695547535,
+            "precision": 0.17746615087040618,
+            "recall": 0.6624548736462094,
+            "f1_score": 0.2799389778794813,
+            "roc_auc": 0.520830781060616,
+            "false_positive_rate": 0.6140794223826714,
+            "confusion_matrix": {
+                "true_negative": 1069,
+                "false_positive": 1701,
+                "false_negative": 187,
+                "true_positive": 367
+            },
+            "classification_report": {
+                "No shared suspect/vehicle reference": {
+                    "precision": 0.8511146496815286,
+                    "recall": 0.3859205776173285,
+                    "f1-score": 0.5310481867858917,
+                    "support": 2770.0
+                },
+                "Shared suspect/vehicle reference": {
+                    "precision": 0.17746615087040618,
+                    "recall": 0.6624548736462094,
+                    "f1-score": 0.2799389778794813,
+                    "support": 554.0
+                },
+                "accuracy": 0.43200962695547535,
+                "macro avg": {
+                    "precision": 0.5142904002759674,
+                    "recall": 0.524187725631769,
+                    "f1-score": 0.4054935823326865,
+                    "support": 3324.0
+                },
+                "weighted avg": {
+                    "precision": 0.7388398998796749,
+                    "recall": 0.43200962695547535,
+                    "f1-score": 0.48919665196815665,
+                    "support": 3324.0
+                }
+            }
+        },
+        "random_forest": {
+            "accuracy": 0.6570397111913358,
+            "precision": 0.1829004329004329,
+            "recall": 0.30505415162454874,
+            "f1_score": 0.22868741542625168,
+            "roc_auc": 0.5227423790222732,
+            "false_positive_rate": 0.27256317689530685,
+            "confusion_matrix": {
+                "true_negative": 2015,
+                "false_positive": 755,
+                "false_negative": 385,
+                "true_positive": 169
+            },
+            "classification_report": {
+                "No shared suspect/vehicle reference": {
+                    "precision": 0.8395833333333333,
+                    "recall": 0.7274368231046932,
+                    "f1-score": 0.7794970986460348,
+                    "support": 2770.0
+                },
+                "Shared suspect/vehicle reference": {
+                    "precision": 0.1829004329004329,
+                    "recall": 0.30505415162454874,
+                    "f1-score": 0.22868741542625168,
+                    "support": 554.0
+                },
+                "accuracy": 0.6570397111913358,
+                "macro avg": {
+                    "precision": 0.5112418831168831,
+                    "recall": 0.516245487364621,
+                    "f1-score": 0.5040922570361432,
+                    "support": 3324.0
+                },
+                "weighted avg": {
+                    "precision": 0.7301361832611832,
+                    "recall": 0.6570397111913358,
+                    "f1-score": 0.6876954847760709,
+                    "support": 3324.0
+                }
+            }
+        }
+    },
+    "data_provenance": "The database records used in this development evaluation are generated/test records. They are not verified real police records.",
+    "limitations": [
+        "The target is shared database reference, not verified real-world identity.",
+        "Context features may not contain enough predictive signal.",
+        "Metrics from generated/test records do not establish field performance.",
+        "Officer review is required before any case-link decision."
+    ]
+}

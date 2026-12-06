@@ -1,0 +1,1124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Task Coordination | Police Case System</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --navy: #14243a;
+            --navy-light: #1d3554;
+            --blue: #2563eb;
+            --page-bg: #f4f7fb;
+            --text-main: #172338;
+            --text-muted: #718096;
+            --border: #e5eaf1;
+            --card-shadow: 0 5px 22px rgba(20, 36, 58, 0.055);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text-main);
+            font-family: "Inter", sans-serif;
+            font-size: 14px;
+        }
+
+        .app-layout {
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1000;
+            background: var(--navy);
+            color: #fff;
+            padding: 24px 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 28px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #2563eb;
+            font-size: 21px;
+        }
+
+        .brand-title {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .brand-subtitle {
+            color: #a9b8cb;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .nav-heading {
+            color: #8295ae;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 25px 12px 10px;
+            text-transform: uppercase;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #c5d1df;
+            text-decoration: none;
+            padding: 11px 13px;
+            border-radius: 9px;
+            margin: 4px 0;
+            font-size: 12px;
+            font-weight: 500;
+            transition: .2s;
+        }
+
+        .side-link i {
+            font-size: 17px;
+        }
+
+        .side-link:hover,
+        .side-link.active {
+            background: var(--navy-light);
+            color: #fff;
+        }
+
+        .side-link.active {
+            box-shadow: inset 3px 0 #60a5fa;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .topbar-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e8efff;
+            color: #2455b5;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            color: var(--text-muted);
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .page-container {
+            padding: 28px 32px 40px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .page-title {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .section-card,
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-card {
+            padding: 19px;
+            height: 100%;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            font-size: 17px;
+        }
+
+        .stat-value {
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 13px;
+            letter-spacing: -.7px;
+        }
+
+        .stat-caption {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .section-card {
+            padding: 22px;
+        }
+
+        .section-heading {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .section-description {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #42516a;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 41px;
+            border-color: #dfe5ee;
+            border-radius: 8px;
+            font-size: 12px;
+            box-shadow: none !important;
+        }
+
+        textarea.form-control {
+            min-height: 90px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #7aa7f7;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 15px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            border-color: var(--blue);
+        }
+
+        .btn-outline-secondary {
+            border-color: #d9e0e9;
+            color: #4b5a70;
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            color: #77849a;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding: 13px 12px;
+            background: #f8fafd;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 14px 12px;
+            border-color: #edf0f5;
+            font-size: 11px;
+        }
+
+        .task-title-cell {
+            font-weight: 700;
+            color: #24344d;
+            max-width: 260px;
+        }
+
+        .task-subtext {
+            color: var(--text-muted);
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .status-badge,
+        .priority-badge {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-created {
+            background: #edf2f7;
+            color: #526174;
+        }
+
+        .status-assigned {
+            background: #e8efff;
+            color: #2854ad;
+        }
+
+        .status-in_progress {
+            background: #fff2d9;
+            color: #9b6500;
+        }
+
+        .status-completed {
+            background: #dcf7e8;
+            color: #137a43;
+        }
+
+        .status-on_hold {
+            background: #f1eaff;
+            color: #7143a6;
+        }
+
+        .status-cancelled {
+            background: #ffe7e7;
+            color: #b42318;
+        }
+
+        .priority-low {
+            background: #edf2f7;
+            color: #526174;
+        }
+
+        .priority-medium {
+            background: #e8efff;
+            color: #2854ad;
+        }
+
+        .priority-high {
+            background: #fff2d9;
+            color: #9b6500;
+        }
+
+        .priority-urgent {
+            background: #ffe7e7;
+            color: #b42318;
+        }
+
+        .action-btn {
+            border: 1px solid #e1e7ef;
+            background: #fff;
+            color: #4c5d75;
+            border-radius: 7px;
+            width: 30px;
+            height: 30px;
+            display: inline-grid;
+            place-items: center;
+        }
+
+        .action-btn:hover {
+            background: #f0f5ff;
+            color: var(--blue);
+        }
+
+        .empty-state {
+            padding: 45px 15px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 32px;
+            color: #a9b7ca;
+        }
+
+        .empty-state h6 {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #40516a;
+            font-weight: 800;
+        }
+
+        .message-area {
+            display: none;
+            border-radius: 9px;
+            padding: 11px 14px;
+            font-size: 11px;
+            margin-bottom: 16px;
+        }
+
+        .message-area.show {
+            display: block;
+        }
+
+        .loading-overlay {
+            color: var(--text-muted);
+            padding: 28px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .required-star {
+            color: #dc3545;
+        }
+
+        .readonly-note {
+            background: #f5f8ff;
+            border: 1px solid #e2eaff;
+            color: #526b95;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 10px;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 14px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 22px;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border);
+            padding: 15px 22px;
+        }
+
+        @media (max-width: 1100px) {
+            .filter-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 68px;
+                padding: 20px 9px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 0 0 22px;
+            }
+
+            .brand-copy,
+            .nav-heading,
+            .side-link span {
+                display: none;
+            }
+
+            .side-link {
+                justify-content: center;
+                padding: 12px 5px;
+            }
+
+            .main-content {
+                margin-left: 68px;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .page-container {
+                padding: 22px 14px;
+            }
+
+            .filter-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+            }
+        }
+    </style>
+
+<link rel="stylesheet" href="/assets/css/ui-shell.css">
+</head>
+
+<body>
+<script src="/assets/js/app.js"></script>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+
+            <div class="brand-copy">
+                <div class="brand-title">POLICE CASE SYSTEM</div>
+                <div class="brand-subtitle">Investigation Management</div>
+            </div>
+        </div>
+
+        <div class="nav-heading">Main Menu</div>
+
+        <a href="/pages/dashboard.html" class="side-link">
+            <i class="bi bi-grid-1x2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/pages/fir_management.html" class="side-link">
+            <i class="bi bi-file-earmark-text"></i>
+            <span>FIR Management</span>
+        </a>
+
+        <a href="/pages/case_linking.html" class="side-link">
+            <i class="bi bi-diagram-2"></i>
+            <span>Case Linking</span>
+        </a>
+
+        <a href="/pages/graph_analysis.html" class="side-link">
+            <i class="bi bi-share"></i>
+            <span>Graph Analysis</span>
+        </a>
+
+        <a href="/pages/person_management.html" class="side-link">
+            <i class="bi bi-people"></i>
+            <span>Person Management</span>
+        </a>
+
+        <a href="/pages/evidence_management.html" class="side-link">
+            <i class="bi bi-folder2-open"></i>
+            <span>Evidence Management</span>
+        </a>
+
+        <a href="/pages/coordination.html" class="side-link active">
+            <i class="bi bi-list-check"></i>
+            <span>Task Coordination</span>
+        </a>
+
+        <div class="nav-heading">Account</div>
+
+        <a href="#" class="side-link" id="logoutButton">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="fw-bold" style="font-size:13px;">
+                    Investigation Workspace
+                </div>
+                <div class="topbar-label">
+                    Task Coordination / Task Management
+                </div>
+            </div>
+
+            <div class="user-chip">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div class="user-name" id="userName">Loading user...</div>
+                    <div class="user-role" id="userRole">Authenticated user</div>
+                </div>
+            </div>
+        </header>
+
+
+        <div class="page-container">
+
+            <!-- PAGE HEADER -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                <div>
+                    <div class="page-title">Task Coordination</div>
+                    <div class="page-subtitle">
+                        Assign investigation activities, monitor progress and manage deadlines.
+                    </div>
+                </div>
+
+                <button
+                    class="btn btn-primary"
+                    type="button"
+                    id="openCreateTaskButton"
+                >
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Create New Task
+                </button>
+
+            </div>
+
+
+            <!-- ALERT -->
+            <div id="pageMessage" class="message-area"></div>
+
+
+            <!-- STAT CARDS -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-label">Total Tasks</div>
+                            <div class="stat-icon" style="background:#e8efff;color:#2854ad;">
+                                <i class="bi bi-list-task"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalTasks">0</div>
+                        <div class="stat-caption">Tasks visible to your account</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-label">In Progress</div>
+                            <div class="stat-icon" style="background:#fff2d9;color:#9b6500;">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="inProgressTasks">0</div>
+                        <div class="stat-caption">Currently being handled</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-label">Completed</div>
+                            <div class="stat-icon" style="background:#dcf7e8;color:#137a43;">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="completedTasks">0</div>
+                        <div class="stat-caption">Marked as completed</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-label">Overdue</div>
+                            <div class="stat-icon" style="background:#ffe7e7;color:#b42318;">
+                                <i class="bi bi-calendar-x"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="overdueTasks">0</div>
+                        <div class="stat-caption">Past deadline and not completed</div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- CREATE TASK FORM -->
+            <section class="section-card mb-4" id="createTaskSection">
+
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="section-heading">
+                            <i class="bi bi-plus-square me-2 text-primary"></i>
+                            Create Investigation Task
+                        </div>
+                        <div class="section-description">
+                            Assign a task to an investigator and optionally connect it with an FIR or case link.
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        id="closeCreateTaskButton"
+                    >
+                        <i class="bi bi-chevron-up"></i>
+                        Hide
+                    </button>
+                </div>
+
+                <div class="readonly-note mb-3">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Task assignment is restricted by station-level access. Investigators can update the status of tasks assigned to them.
+                </div>
+
+                <form id="createTaskForm">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Task Title <span class="required-star">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="taskTitle"
+                                maxlength="200"
+                                minlength="3"
+                                placeholder="e.g. Verify CCTV footage from incident location"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">
+                                Priority <span class="required-star">*</span>
+                            </label>
+                            <select class="form-select" id="taskPriority" required>
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                                <option value="URGENT">Urgent</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Due Date & Time</label>
+                            <input
+                                type="datetime-local"
+                                class="form-control"
+                                id="taskDueDate"
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                Assign To Station <span class="required-star">*</span>
+                            </label>
+                            <select class="form-select" id="taskStation" required>
+                                <option value="">Loading stations...</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Assign To Investigator</label>
+                            <select class="form-select" id="taskInvestigator">
+                                <option value="">Select investigator (optional)</option>
+                            </select>
+                            <div class="form-text" style="font-size:10px;">
+                                Only active investigators of the selected station are listed.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Related FIR</label>
+                            <select class="form-select" id="taskFIR">
+                                <option value="">No FIR selected</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Related Case Link</label>
+                            <select class="form-select" id="taskCaseLink">
+                                <option value="">No case link selected</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Task Description</label>
+                            <textarea
+                                class="form-control"
+                                id="taskDescription"
+                                placeholder="Enter task instructions, required actions, observations or expected outcome..."
+                            ></textarea>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end gap-2">
+                            <button
+                                type="reset"
+                                class="btn btn-outline-secondary"
+                                id="resetTaskButton"
+                            >
+                                Reset
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary"
+                                id="createTaskSubmitButton"
+                            >
+                                <i class="bi bi-check2-circle me-1"></i>
+                                Create Task
+                            </button>
+                        </div>
+
+                    </div>
+
+                </form>
+            </section>
+
+
+            <!-- TASK LIST -->
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+                    <div>
+                        <div class="section-heading">
+                            <i class="bi bi-clipboard-check me-2 text-primary"></i>
+                            Investigation Tasks
+                        </div>
+                        <div class="section-description">
+                            Review task ownership, deadlines, priorities and progress.
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm"
+                        id="refreshTasksButton"
+                    >
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Refresh
+                    </button>
+
+                </div>
+
+
+                <!-- FILTERS -->
+                <div class="filter-bar mb-3">
+
+                    <div>
+                        <label class="form-label">Search</label>
+                        <input
+                            type="search"
+                            class="form-control"
+                            id="searchTasks"
+                            placeholder="Search task title..."
+                        >
+                    </div>
+
+                    <div>
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="filterStatus">
+                            <option value="">All Statuses</option>
+                            <option value="CREATED">Created</option>
+                            <option value="ASSIGNED">Assigned</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="ON_HOLD">On Hold</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="filterPriority">
+                            <option value="">All Priorities</option>
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Deadline</label>
+                        <select class="form-select" id="filterDeadline">
+                            <option value="">All Deadlines</option>
+                            <option value="OVERDUE">Overdue</option>
+                            <option value="UPCOMING">Upcoming</option>
+                            <option value="NO_DEADLINE">No Deadline</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary w-100"
+                            id="clearFiltersButton"
+                        >
+                            Clear
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <!-- TABLE -->
+                <div class="table-responsive">
+
+                    <table class="table" id="tasksTable">
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Assigned To</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th>Created</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tasksTableBody">
+                            <tr>
+                                <td colspan="7">
+                                    <div class="loading-overlay">
+                                        <div class="spinner-border spinner-border-sm me-2"></div>
+                                        Loading tasks...
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div
+                        class="text-muted"
+                        style="font-size:10px;"
+                        id="taskCountLabel"
+                    >
+                        Loading...
+                    </div>
+                </div>
+
+            </section>
+
+            <div class="text-center text-muted mt-4" style="font-size:10px;">
+                Police Case System · Task Coordination Module
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+
+<!-- TASK DETAILS / UPDATE MODAL -->
+<div
+    class="modal fade"
+    id="taskDetailsModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title">Task Details</h5>
+                    <div class="text-muted" style="font-size:10px;" id="modalTaskReference">
+                        Task information
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div id="modalMessage" class="message-area"></div>
+
+                <input type="hidden" id="modalTaskId">
+
+                <div class="row g-3">
+
+                    <div class="col-md-8">
+                        <label class="form-label">Task Title</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="modalTaskTitle"
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="modalTaskPriority">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea
+                            class="form-control"
+                            id="modalTaskDescription"
+                        ></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Due Date</label>
+                        <input
+                            type="datetime-local"
+                            class="form-control"
+                            id="modalTaskDueDate"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Current Status</label>
+                        <select class="form-select" id="modalTaskStatus">
+                            <option value="CREATED">Created</option>
+                            <option value="ASSIGNED">Assigned</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="ON_HOLD">On Hold</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Completion / Status Remarks</label>
+                        <textarea
+                            class="form-control"
+                            id="modalTaskRemarks"
+                            placeholder="Enter completion remarks when marking the task as completed..."
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <div class="readonly-note mt-3">
+                    Status changes are recorded through the task status endpoint.
+                    Completion remarks are required when marking a task as completed.
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Close
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="saveTaskChangesButton"
+                >
+                    <i class="bi bi-save me-1"></i>
+                    Save Changes
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/tasks.js"></script>
+
+</body>
+</html>

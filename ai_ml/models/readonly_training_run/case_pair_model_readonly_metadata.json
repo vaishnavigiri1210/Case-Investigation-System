@@ -1,0 +1,92 @@
+{
+    "model_name": "Random Forest",
+    "model_version": "synthetic-case-link-readonly-v1.0",
+    "created_at_utc": "2026-11-21T08:06:51.679165+00:00",
+    "project": "Police Case Intelligence System",
+    "dataset": "C:\\Users\\LENOVO\\OneDrive\\Pictures\\Desktop\\police-case-system\\ai_ml\\dataset\\ground_truth_pairs.csv",
+    "dataset_type": "synthetic",
+    "total_training_pairs": 2000,
+    "feature_columns": [
+        "identity_match",
+        "identity_conflict",
+        "identity_missing",
+        "vehicle_entity_match",
+        "vehicle_registration_match",
+        "vehicle_color_conflict",
+        "evidence_hash_match",
+        "modus_operandi_similarity",
+        "category_match",
+        "location_similarity",
+        "name_similarity",
+        "age_conflict",
+        "time_similarity",
+        "missing_attribute_count"
+    ],
+    "class_labels": [
+        "STRONG",
+        "PARTIAL",
+        "NON_MATCH"
+    ],
+    "link_labels": [
+        "PARTIAL",
+        "STRONG"
+    ],
+    "random_seed": 20261121,
+    "split_method": "scenario_group_based",
+    "evaluation_method": "Held-out test metrics from scenario-wise split. Final saved artifact is refitted on all labeled pairs.",
+    "selected_model_test_metrics": {
+        "binary": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "roc_auc": 1.0,
+            "false_positive_rate": 0.0,
+            "confusion_matrix": [
+                [
+                    240,
+                    0
+                ],
+                [
+                    0,
+                    260
+                ]
+            ],
+            "confusion_matrix_labels": [
+                "NON_LINK",
+                "LINK"
+            ],
+            "true_negative": 240,
+            "false_positive": 0,
+            "false_negative": 0,
+            "true_positive": 260
+        },
+        "multiclass": {
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "confusion_matrix": [
+                [
+                    100,
+                    0,
+                    0
+                ],
+                [
+                    0,
+                    160,
+                    0
+                ],
+                [
+                    0,
+                    0,
+                    240
+                ]
+            ],
+            "class_order": [
+                "STRONG",
+                "PARTIAL",
+                "NON_MATCH"
+            ]
+        }
+    },
+    "important_limitation": "This model was trained and evaluated using synthetic data only. Its metrics do not establish real-world police investigation performance. Predictions are candidate leads for authorized human review only."
+}

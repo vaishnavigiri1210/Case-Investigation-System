@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Center | Police Case System</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --nc-primary: #234b78;
+            --nc-primary-dark: #183957;
+            --nc-bg: #f3f6fa;
+            --nc-card: #ffffff;
+            --nc-text: #172b4d;
+            --nc-muted: #718096;
+            --nc-border: #e4eaf1;
+            --nc-green: #16845b;
+            --nc-red: #c74747;
+            --nc-orange: #c47a20;
+            --nc-shadow: 0 8px 28px rgba(25, 48, 78, .07);
+        }
+
+        body {
+            background: var(--nc-bg);
+            color: var(--nc-text);
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        .nc-page {
+            width: min(1450px, 100%);
+            margin: 0 auto;
+            padding: 28px 24px 48px;
+        }
+
+        .nc-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .nc-heading h1 {
+            font-size: 27px;
+            font-weight: 800;
+            margin: 0 0 7px;
+            letter-spacing: -.7px;
+        }
+
+        .nc-heading p {
+            margin: 0;
+            color: var(--nc-muted);
+            font-size: 13px;
+        }
+
+        .nc-btn {
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .nc-btn-primary {
+            background: var(--nc-primary);
+            color: white;
+        }
+
+        .nc-btn-primary:hover {
+            background: var(--nc-primary-dark);
+        }
+
+        .nc-btn-light {
+            background: #edf2f8;
+            color: var(--nc-primary);
+        }
+
+        .nc-btn-light:hover {
+            background: #e1eaf4;
+        }
+
+        .nc-btn-danger {
+            background: #fff0f0;
+            color: var(--nc-red);
+        }
+
+        .nc-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .nc-stat {
+            background: var(--nc-card);
+            border: 1px solid var(--nc-border);
+            border-radius: 13px;
+            padding: 19px;
+            box-shadow: var(--nc-shadow);
+        }
+
+        .nc-stat-label {
+            color: var(--nc-muted);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .nc-stat-value {
+            font-size: 27px;
+            line-height: 1;
+            font-weight: 800;
+            color: var(--nc-text);
+        }
+
+        .nc-stat-note {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--nc-muted);
+        }
+
+        .nc-main-card {
+            background: var(--nc-card);
+            border: 1px solid var(--nc-border);
+            border-radius: 15px;
+            box-shadow: var(--nc-shadow);
+            overflow: hidden;
+        }
+
+        .nc-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 12px 18px 0;
+            border-bottom: 1px solid var(--nc-border);
+            overflow-x: auto;
+        }
+
+        .nc-tab {
+            border: 0;
+            background: transparent;
+            color: var(--nc-muted);
+            padding: 14px 17px;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 700;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .nc-tab.active {
+            color: var(--nc-primary);
+            border-bottom-color: var(--nc-primary);
+        }
+
+        .nc-panel {
+            display: none;
+            padding: 22px;
+        }
+
+        .nc-panel.active {
+            display: block;
+        }
+
+        .nc-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .nc-toolbar-left,
+        .nc-toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .nc-select,
+        .nc-input,
+        .nc-textarea {
+            width: 100%;
+            border: 1px solid #dce4ed;
+            background: #fff;
+            border-radius: 9px;
+            padding: 11px 12px;
+            color: var(--nc-text);
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .nc-select:focus,
+        .nc-input:focus,
+        .nc-textarea:focus {
+            border-color: #6c91bb;
+            box-shadow: 0 0 0 3px rgba(35, 75, 120, .09);
+        }
+
+        .nc-filter {
+            width: 165px;
+        }
+
+        .nc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nc-item {
+            border: 1px solid var(--nc-border);
+            border-radius: 12px;
+            padding: 17px;
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr);
+            gap: 13px;
+            transition: .2s;
+            background: #fff;
+        }
+
+        .nc-item:hover {
+            border-color: #bdcfe1;
+            box-shadow: 0 5px 17px rgba(25, 48, 78, .05);
+        }
+
+        .nc-item.unread {
+            background: #f8fbff;
+            border-left: 4px solid var(--nc-primary);
+        }
+
+        .nc-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: #eaf0f7;
+            color: var(--nc-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .nc-item-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .nc-item-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin: 0 0 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .nc-item-meta {
+            color: var(--nc-muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .nc-item-message {
+            color: #46566c;
+            font-size: 13px;
+            line-height: 1.65;
+            margin: 11px 0;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .nc-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .nc-tag {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 20px;
+            padding: 4px 9px;
+            font-size: 10px;
+            font-weight: 800;
+            background: #edf2f7;
+            color: #53657a;
+        }
+
+        .nc-tag.sent {
+            background: #e8f5ee;
+            color: #16845b;
+        }
+
+        .nc-tag.received {
+            background: #eaf1fb;
+            color: #285a91;
+        }
+
+        .nc-tag.high,
+        .nc-tag.urgent {
+            background: #fff0ed;
+            color: #c34c3c;
+        }
+
+        .nc-tag.low {
+            background: #edf7f1;
+            color: #25845a;
+        }
+
+        .nc-item-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+
+        .nc-small-btn {
+            border: 1px solid var(--nc-border);
+            background: #fff;
+            color: var(--nc-primary);
+            border-radius: 7px;
+            padding: 7px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nc-small-btn:hover {
+            background: #f0f5fa;
+        }
+
+        .nc-attachments {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .nc-attachment {
+            border: 1px solid var(--nc-border);
+            background: #f8fafc;
+            border-radius: 7px;
+            padding: 7px 9px;
+            color: var(--nc-primary);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .nc-empty {
+            padding: 55px 15px;
+            text-align: center;
+            color: var(--nc-muted);
+            border: 1px dashed #d5dee8;
+            border-radius: 12px;
+        }
+
+        .nc-empty strong {
+            display: block;
+            color: var(--nc-text);
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .nc-form {
+            max-width: 850px;
+        }
+
+        .nc-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+        }
+
+        .nc-field {
+            margin-bottom: 17px;
+        }
+
+        .nc-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .nc-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 7px;
+            color: #42536a;
+        }
+
+        .nc-textarea {
+            min-height: 135px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .nc-file-box {
+            border: 1px dashed #b9c9da;
+            border-radius: 10px;
+            padding: 17px;
+            background: #f9fbfd;
+        }
+
+        .nc-help {
+            font-size: 11px;
+            color: var(--nc-muted);
+            margin-top: 7px;
+        }
+
+        .nc-form-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 8px;
+        }
+
+        .nc-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            color: var(--nc-muted);
+            font-size: 12px;
+        }
+
+        .nc-pagination-buttons {
+            display: flex;
+            gap: 7px;
+        }
+
+        .nc-alert {
+            display: none;
+            padding: 12px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .nc-alert.show { display: block; }
+        .nc-alert.success { background: #eaf7ef; color: #176c43; }
+        .nc-alert.error { background: #fff0f0; color: #a83232; }
+
+        /* Conversation modal */
+        .nc-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 28, 45, .55);
+            z-index: 9999;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nc-modal-backdrop.show { display: flex; }
+
+        .nc-modal {
+            width: min(760px, 100%);
+            max-height: 90vh;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .nc-modal-header {
+            padding: 18px 21px;
+            border-bottom: 1px solid var(--nc-border);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nc-modal-header h3 {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .nc-modal-close {
+            border: 0;
+            background: #f0f3f7;
+            border-radius: 8px;
+            width: 33px;
+            height: 33px;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        .nc-conversation {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 180px;
+            background: #f7f9fc;
+        }
+
+        .nc-chat-message {
+            max-width: 83%;
+            margin-bottom: 13px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #fff;
+            border: 1px solid var(--nc-border);
+            box-shadow: 0 2px 7px rgba(0,0,0,.025);
+        }
+
+        .nc-chat-message.mine {
+            margin-left: auto;
+            background: #eaf2fb;
+            border-color: #d5e4f4;
+        }
+
+        .nc-chat-sender {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--nc-primary);
+            margin-bottom: 6px;
+        }
+
+        .nc-chat-text {
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .nc-chat-time {
+            font-size: 10px;
+            color: var(--nc-muted);
+            margin-top: 7px;
+            text-align: right;
+        }
+
+        .nc-reply-area {
+            padding: 15px 18px;
+            border-top: 1px solid var(--nc-border);
+            display: flex;
+            gap: 9px;
+            align-items: flex-end;
+        }
+
+        .nc-reply-area textarea {
+            min-height: 44px;
+            max-height: 120px;
+        }
+        
+        .nc-chat-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.nc-chat-attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #dce4ed;
+    background: #fff;
+    color: var(--nc-primary);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.nc-chat-attachment:hover {
+    background: #edf4fb;
+}
+
+.nc-small-btn.danger {
+    color: var(--nc-red);
+    border-color: #f0d2d2;
+    background: #fff7f7;
+}
+
+.nc-small-btn.restore {
+    color: var(--nc-green);
+    border-color: #cce8d9;
+    background: #f2fbf5;
+}
+
+.nc-item.deleted {
+    background: #fffafa;
+    border-color: #eadada;
+}
+
+
+
+
+
+
+
+
+
+
+        @media (max-width: 900px) {
+            .nc-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .nc-page { padding: 18px 12px 35px; }
+            .nc-heading { align-items: flex-start; flex-direction: column; }
+            .nc-heading h1 { font-size: 22px; }
+            .nc-stats { gap: 9px; }
+            .nc-stat { padding: 14px; }
+            .nc-stat-value { font-size: 23px; }
+            .nc-panel { padding: 14px; }
+            .nc-form-grid { grid-template-columns: 1fr; gap: 0; }
+            .nc-field.full { grid-column: auto; }
+            .nc-filter { width: 100%; }
+            .nc-toolbar-left, .nc-toolbar-right { width: 100%; }
+            .nc-toolbar-left .nc-select { flex: 1; min-width: 0; }
+            .nc-item { padding: 13px; grid-template-columns: 34px minmax(0, 1fr); gap: 9px; }
+            .nc-avatar { width: 34px; height: 34px; }
+            .nc-item-top { flex-direction: column; }
+            .nc-chat-message { max-width: 94%; }
+            .nc-reply-area { flex-direction: column; }
+            .nc-reply-area button { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="nc-page">
+
+        <header class="nc-heading">
+            <div>
+                <h1>Notification Center</h1>
+                <p>Manage messages, notifications and investigation communication.</p>
+            </div>
+            <button class="nc-btn nc-btn-light" id="refreshBtn" type="button">
+                ↻ Refresh
+            </button>
+        </header>
+
+        <div id="pageAlert" class="nc-alert"></div>
+
+        <section class="nc-stats">
+            <div class="nc-stat">
+                <div class="nc-stat-label">All Notifications</div>
+                <div class="nc-stat-value" id="statAll">—</div>
+                <div class="nc-stat-note">Received and sent</div>
+            </div>
+            <div class="nc-stat">
+                <div class="nc-stat-label">Received</div>
+                <div class="nc-stat-value" id="statReceived">—</div>
+                <div class="nc-stat-note">Messages received</div>
+            </div>
+            <div class="nc-stat">
+                <div class="nc-stat-label">Sent</div>
+                <div class="nc-stat-value" id="statSent">—</div>
+                <div class="nc-stat-note">Messages sent by you</div>
+            </div>
+            <div class="nc-stat">
+                <div class="nc-stat-label">Unread</div>
+                <div class="nc-stat-value" id="statUnread">—</div>
+                <div class="nc-stat-note">Unread received messages</div>
+            </div>
+        </section>
+
+        <section class="nc-main-card">
+            <nav class="nc-tabs">
+                <button class="nc-tab active" data-tab="all" type="button">All Notifications</button>
+                <button class="nc-tab" data-tab="received" type="button">Received</button>
+                <button class="nc-tab" data-tab="sent" type="button">Sent</button>
+                <button class="nc-tab" data-tab="compose" type="button">＋ Send Notification</button>
+                <button class="nc-tab" data-tab="trash" type="button">
+    Deleted
+</button>
+            </nav>
+
+            <section class="nc-panel active" id="panel-all">
+                <div class="nc-toolbar">
+                    <div class="nc-toolbar-left">
+                        <select class="nc-select nc-filter" id="allStatus">
+                            <option value="ALL">All Status</option>
+                            <option value="UNREAD">Unread</option>
+                            <option value="READ">Read</option>
+                        </select>
+                        <select class="nc-select nc-filter" id="allPriority">
+                            <option value="">All Priorities</option>
+                            <option value="LOW">Low</option>
+                            <option value="NORMAL">Normal</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+                    <div class="nc-toolbar-right">
+                        <button class="nc-btn nc-btn-light" id="allMarkRead" type="button">Mark received as read</button>
+                    </div>
+                </div>
+                <div class="nc-list" id="allList"></div>
+                <div class="nc-pagination">
+                    <span id="allPageInfo">Showing 0</span>
+                    <div class="nc-pagination-buttons">
+                        <button class="nc-small-btn" id="allPrev" type="button">Previous</button>
+                        <button class="nc-small-btn" id="allNext" type="button">Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="nc-panel" id="panel-received">
+                <div class="nc-toolbar">
+                    <div class="nc-toolbar-left">
+                        <select class="nc-select nc-filter" id="receivedStatus">
+                            <option value="ALL">All Status</option>
+                            <option value="UNREAD">Unread</option>
+                            <option value="READ">Read</option>
+                        </select>
+                        <select class="nc-select nc-filter" id="receivedPriority">
+                            <option value="">All Priorities</option>
+                            <option value="LOW">Low</option>
+                            <option value="NORMAL">Normal</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+                    <button class="nc-btn nc-btn-light" id="receivedMarkRead" type="button">Mark all as read</button>
+                </div>
+                <div class="nc-list" id="receivedList"></div>
+                <div class="nc-pagination">
+                    <span id="receivedPageInfo">Showing 0</span>
+                    <div class="nc-pagination-buttons">
+                        <button class="nc-small-btn" id="receivedPrev" type="button">Previous</button>
+                        <button class="nc-small-btn" id="receivedNext" type="button">Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="nc-panel" id="panel-sent">
+                <div class="nc-toolbar">
+                    <div class="nc-toolbar-left">
+                        <select class="nc-select nc-filter" id="sentPriority">
+                            <option value="">All Priorities</option>
+                            <option value="LOW">Low</option>
+                            <option value="NORMAL">Normal</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                        </select>
+                    </div>
+                    <span class="nc-help">Read status is tracked separately for every recipient.</span>
+                </div>
+                <div class="nc-list" id="sentList"></div>
+                <div class="nc-pagination">
+                    <span id="sentPageInfo">Showing 0</span>
+                    <div class="nc-pagination-buttons">
+                        <button class="nc-small-btn" id="sentPrev" type="button">Previous</button>
+                        <button class="nc-small-btn" id="sentNext" type="button">Next</button>
+                    </div>
+                </div>
+            </section>
+<section class="nc-panel" id="panel-trash">
+    <div class="nc-toolbar">
+        <div class="nc-toolbar-left">
+            <span class="nc-help">
+                Notifications deleted by you. You can restore them here.
+            </span>
+        </div>
+        <button class="nc-btn nc-btn-light" id="trashRefresh" type="button">
+            Refresh Deleted
+        </button>
+    </div>
+
+    <div class="nc-list" id="trashList"></div>
+
+    <div class="nc-pagination">
+        <span id="trashPageInfo">Showing 0</span>
+        <div class="nc-pagination-buttons">
+            <button class="nc-small-btn" id="trashPrev" type="button">Previous</button>
+            <button class="nc-small-btn" id="trashNext" type="button">Next</button>
+        </div>
+    </div>
+</section>
+            <section class="nc-panel" id="panel-compose">
+                <div class="nc-form">
+                    <h2 style="font-size:18px;margin:0 0 6px;">Send a Notification</h2>
+                    <p style="font-size:12px;color:var(--nc-muted);margin:0 0 22px;">
+                        Send a message to an individual, station, role or all users.
+                    </p>
+
+                    <form id="sendForm">
+                        <div class="nc-form-grid">
+                            <div class="nc-field">
+                                <label for="recipientType">Send To</label>
+                                <select class="nc-select" id="recipientType" name="recipient_type" required>
+                                    <option value="USER">Individual User</option>
+                                    <option value="STATION">Specific Station</option>
+                                    <option value="ROLE">Specific Role</option>
+                                    <option value="ALL_STATIONS">All Stations</option>
+                                    <option value="ALL_USERS">All Users</option>
+                                </select>
+                            </div>
+
+                            <div class="nc-field" id="stationField" hidden>
+                                <label for="stationSelect">Select Station</label>
+                                <select class="nc-select" id="stationSelect" name="station_id"></select>
+                            </div>
+
+                            <div class="nc-field" id="userField">
+                                <label for="userSelect">Select Recipient</label>
+                                <select class="nc-select" id="userSelect" name="recipient_user_id"></select>
+                            </div>
+
+                            <div class="nc-field" id="roleField" hidden>
+                                <label for="roleSelect">Select Role</label>
+                                <select class="nc-select" id="roleSelect" name="role_target">
+                                    <option value="ADMIN">Admin</option>
+                                    <option value="STATION_OFFICER">Chief Officer</option>
+                                    <option value="INVESTIGATOR">Investigation Officer</option>
+                                </select>
+                            </div>
+
+                            <div class="nc-field">
+                                <label for="prioritySelect">Priority</label>
+                                <select class="nc-select" id="prioritySelect" name="priority">
+                                    <option value="NORMAL">Normal</option>
+                                    <option value="LOW">Low</option>
+                                    <option value="HIGH">High</option>
+                                    <option value="URGENT">Urgent</option>
+                                </select>
+                            </div>
+
+                            <div class="nc-field full">
+                                <label for="notificationTitle">Notification Title</label>
+                                <input class="nc-input" id="notificationTitle" name="title"
+                                       maxlength="180" placeholder="Enter notification title" required>
+                            </div>
+
+                            <div class="nc-field full">
+                                <label for="notificationMessage">Message</label>
+                                <textarea class="nc-textarea" id="notificationMessage" name="message"
+                                          placeholder="Write your message..." required></textarea>
+                            </div>
+
+                            <div class="nc-field full">
+                                <label for="notificationFiles">Attachments</label>
+                                <div class="nc-file-box">
+                                    <input class="nc-input" style="padding:8px;" type="file"
+                                           id="notificationFiles" name="attachments" multiple
+                                           accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.xlsx">
+                                    <div class="nc-help">
+                                        Maximum 5 files · 10 MB per file · PDF, JPG, PNG, DOC, DOCX, TXT, XLSX.
+                                    </div>
+                                    <div id="selectedFiles" class="nc-help"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nc-form-actions">
+                            <button class="nc-btn nc-btn-primary" id="sendBtn" type="submit">Send Notification</button>
+                            <button class="nc-btn nc-btn-light" type="reset">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <div class="nc-modal-backdrop" id="conversationModal">
+        <section class="nc-modal" role="dialog" aria-modal="true" aria-labelledby="conversationTitle">
+            <header class="nc-modal-header">
+                <div>
+                    <h3 id="conversationTitle">Conversation</h3>
+                    <div class="nc-help" id="conversationSubtitle"></div>
+                </div>
+                <button class="nc-modal-close" id="closeConversation" type="button" aria-label="Close">×</button>
+            </header>
+
+            <div class="nc-conversation" id="conversationMessages"></div>
+
+            <form class="nc-reply-area" id="replyForm">
+    <div style="flex:1;min-width:0;width:100%;">
+        <textarea
+            class="nc-textarea"
+            id="replyMessage"
+            placeholder="Write your reply..."
+            style="width:100%;"
+        ></textarea>
+
+        <div style="margin-top:9px;">
+            <input
+                class="nc-input"
+                style="padding:8px;"
+                type="file"
+                id="replyFiles"
+                multiple
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.xlsx"
+            >
+
+            <div class="nc-help">
+                Maximum 5 files · 10 MB per file.
+                PDF, JPG, PNG, DOC, DOCX, TXT, XLSX.
+            </div>
+
+            <div id="replySelectedFiles" class="nc-help"></div>
+        </div>
+    </div>
+
+    <button class="nc-btn nc-btn-primary" id="replyBtn" type="submit">
+        Send Reply
+    </button>
+</form>
+        </section>
+    </div>
+
+    <script src="/assets/js/app.js"></script>
+    <script src="/assets/js/notification_center.js"></script>
+</body>
+</html>

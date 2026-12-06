@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Intelligence Dashboard | Police Case System</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #14243a;
+            --navy-light: #203a59;
+            --background: #f3f6fa;
+            --border: #e5eaf1;
+            --muted: #718096;
+            --blue: #2563eb;
+            --green: #15803d;
+            --orange: #c2410c;
+            --red: #b91c1c;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: #26364a;
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 255px;
+            background: var(--navy);
+            color: white;
+            padding: 22px 15px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 25px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #294766;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .brand strong {
+            display: block;
+            font-size: 13px;
+            letter-spacing: .5px;
+        }
+
+        .brand small {
+            color: #a9bdd3;
+            font-size: 11px;
+        }
+
+        .sidebar-section {
+            margin: 25px 10px 9px;
+            color: #8fa6bf;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            color: #d8e3ef;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin: 2px 0;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #294766;
+            color: white;
+        }
+
+        .sidebar a i { font-size: 16px; }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid rgba(255,255,255,.2);
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .logout-button:hover {
+            background: rgba(255,255,255,.1);
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            min-height: 75px;
+            padding: 15px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .topbar-label {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--blue);
+        }
+
+        .topbar h2 {
+            font-size: 19px;
+            font-weight: 750;
+            color: var(--navy);
+            margin: 3px 0 0;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .page-content {
+            max-width: 1650px;
+            margin: auto;
+            padding: 25px 28px 40px;
+        }
+
+        .welcome-panel {
+            background: linear-gradient(120deg, #14243a, #294766);
+            color: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .welcome-panel .eyebrow {
+            color: #a9c7e8;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+        }
+
+        .welcome-panel h1 {
+            font-size: 24px;
+            font-weight: 750;
+            margin: 8px 0;
+        }
+
+        .welcome-panel p {
+            color: #d0deec;
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        .welcome-date {
+            color: #d0deec;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card,
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(20,36,58,.035);
+        }
+
+        .stat-card { padding: 18px; }
+
+        .stat-card .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-card small {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .stat-icon {
+            width: 37px;
+            height: 37px;
+            border-radius: 10px;
+            background: #edf3fa;
+            color: #315b86;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .stat-card strong {
+            display: block;
+            margin-top: 10px;
+            color: var(--navy);
+            font-size: 29px;
+            font-weight: 800;
+        }
+
+        .stat-card .stat-caption {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .panel {
+            padding: 20px;
+            margin-bottom: 18px;
+            min-width: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .panel-heading h3 {
+            color: var(--navy);
+            font-size: 15px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .panel-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 5px 0 0;
+            line-height: 1.6;
+        }
+
+        .score-row {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .score-box { min-width: 120px; }
+
+        .score-box small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .score-box strong {
+            display: block;
+            color: var(--navy);
+            font-size: 27px;
+            margin-top: 4px;
+        }
+
+        .score-track {
+            height: 8px;
+            border-radius: 20px;
+            background: #e8eef6;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .score-track span {
+            display: block;
+            height: 100%;
+            border-radius: 20px;
+            background: var(--blue);
+        }
+
+        .notice {
+            padding: 12px 14px;
+            border-radius: 9px;
+            background: #fff8e8;
+            border: 1px solid #f3dfad;
+            color: #765719;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .data-table th {
+            padding: 12px 10px;
+            text-align: left;
+            color: #64748b;
+            background: #f8fafc;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:hover { background: #fafcff; }
+
+        .status-pill {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 5px 9px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 9px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-pill.accepted {
+            background: #ecfdf3;
+            color: #15803d;
+        }
+
+        .status-pill.rejected {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .status-pill.pending,
+        .status-pill.needs_more_information {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .detail-button {
+            border: 1px solid #dce5ef;
+            color: #24496d;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .detail-button:hover { background: #edf4fb; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .detail-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 13px;
+            min-width: 0;
+        }
+
+        .detail-box h4 {
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 750;
+            margin: 0 0 10px;
+        }
+
+        .detail-item {
+            border-bottom: 1px solid #e8edf3;
+            padding: 8px 0;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-item:last-child { border-bottom: 0; }
+
+        .detail-empty {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .metric-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 13px;
+            border-radius: 9px;
+        }
+
+        .metric-card small {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        .metric-card strong {
+            display: block;
+            color: var(--navy);
+            font-size: 21px;
+            margin-top: 5px;
+        }
+
+        .muted-text {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .fir-explorer-search {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .fir-search-results {
+            margin-top: 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .fir-search-result {
+            padding: 11px 13px;
+            border-bottom: 1px solid #edf0f4;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .fir-search-result:last-child { border-bottom: 0; }
+
+        .fir-search-result:hover { background: #f1f6fc; }
+
+        .fir-search-result strong {
+            color: var(--navy);
+            font-size: 12px;
+        }
+
+        .fir-search-result small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .fir-profile-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .fir-profile-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 9px;
+            min-width: 0;
+        }
+
+        .fir-profile-item small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .fir-profile-item strong {
+            display: block;
+            color: var(--navy);
+            font-size: 12px;
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .fir-explorer-status {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        #networkCanvas {
+            position: relative;
+            width: 100%;
+            height: 620px;
+            min-height: 480px;
+            overflow: hidden;
+            background-color: #fbfdff;
+            background-image: radial-gradient(circle, #dce5f0 1px, transparent 1px);
+            background-size: 24px 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.025);
+        }
+
+        .network-legend {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 22px;
+            padding: 15px 4px 4px;
+            margin-top: 8px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .network-empty {
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .network-empty i {
+            font-size: 38px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .network-empty h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .network-empty p {
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .bar-list-item { margin: 13px 0; }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .bar-label span { color: #64748b; }
+
+        .bar-track {
+            height: 8px;
+            background: #e8eef6;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-track span {
+            display: block;
+            height: 100%;
+            background: #315b86;
+            border-radius: 20px;
+        }
+
+        .hotspot-item {
+            padding: 11px 0;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 11px;
+        }
+
+        .hotspot-item:last-child { border-bottom: 0; }
+
+        .error-box {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-radius: 9px;
+            padding: 13px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            padding: 20px 0 5px;
+        }
+
+        @media(max-width: 1100px) {
+            .sidebar { width: 220px; }
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+            .fir-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar { display: none; }
+
+            .topbar {
+                padding: 14px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar-actions { width: 100%; }
+
+            .page-content { padding: 16px 12px 30px; }
+
+            .welcome-panel {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 20px;
+            }
+
+            .welcome-panel h1 { font-size: 20px; }
+
+            .stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+            }
+
+            .stat-card { padding: 13px; }
+            .stat-card strong { font-size: 24px; }
+            .panel { padding: 14px; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .metric-grid { grid-template-columns: repeat(2, 1fr); }
+
+            #networkCanvas {
+                height: 540px;
+                min-height: 440px;
+            }
+
+            .network-legend {
+                gap: 12px;
+                font-size: 11px;
+            }
+
+            .fir-explorer-search { grid-template-columns: 1fr; }
+            .fir-profile-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* DASHBOARD FEATURE PANELS */
+
+        #priorityCenterPanel,
+        #recentActivityPanel,
+        #crossStationIntelligencePanel,
+        #investigationOperationsPanel,
+        #quickActionsPanel {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            background: #fff;
+            box-shadow: 0 3px 12px rgba(15,23,42,.045);
+        }
+
+        #priorityCenterPanel .panel-heading,
+        #recentActivityPanel .panel-heading,
+        #crossStationIntelligencePanel .panel-heading,
+        #investigationOperationsPanel .panel-heading,
+        #quickActionsPanel .panel-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #edf1f6;
+        }
+
+        #priorityCenterPanel .panel-heading h3,
+        #recentActivityPanel .panel-heading h3,
+        #crossStationIntelligencePanel .panel-heading h3,
+        #investigationOperationsPanel .panel-heading h3,
+        #quickActionsPanel .panel-heading h3 {
+            margin: 0 0 5px;
+            color: #14243a;
+            font-size: 15px;
+            font-weight: 750;
+        }
+
+        #priorityCenterPanel .panel-heading p,
+        #recentActivityPanel .panel-heading p,
+        #crossStationIntelligencePanel .panel-heading p,
+        #investigationOperationsPanel .panel-heading p,
+        #quickActionsPanel .panel-heading p {
+            margin: 0;
+            color: #718096;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        #quickActionsPanel .quick-action-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            width: 100%;
+        }
+
+        #quickActionsPanel a.quick-action,
+        #quickActionsPanel a.quick-action:visited {
+            display: flex !important;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            min-height: 66px;
+            padding: 13px 15px !important;
+            border: 1px solid #dce5ef !important;
+            border-radius: 11px !important;
+            background: linear-gradient(145deg, #fff, #f8fbff) !important;
+            color: #203a59 !important;
+            text-decoration: none !important;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.4;
+            box-shadow: 0 2px 7px rgba(20,36,58,.045);
+            transition: .18s ease;
+        }
+
+        #quickActionsPanel a.quick-action i {
+            display: inline-grid;
+            place-items: center;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: #eaf1fa;
+            color: #315b86 !important;
+            font-size: 17px;
+        }
+
+        #quickActionsPanel a.quick-action:hover {
+            transform: translateY(-2px);
+            border-color: #9db7d5 !important;
+            background: #f0f6fd !important;
+            color: #174b86 !important;
+            box-shadow: 0 7px 16px rgba(37,99,235,.10);
+        }
+
+        #quickActionsPanel a.quick-action:hover i {
+            background: #dceafa;
+            color: #1d4ed8 !important;
+        }
+
+        .dashboard-feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .feature-list {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .feature-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #e5eaf1;
+            border-radius: 9px;
+            background: #fbfdff;
+        }
+
+        .feature-row > div:first-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .feature-row strong {
+            display: block;
+            color: #14243a;
+            font-size: 12px;
+        }
+
+        .feature-row small {
+            display: block;
+            margin-top: 4px;
+            color: #718096;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .feature-row .feature-meta {
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .feature-empty {
+            padding: 16px;
+            border: 1px dashed #d5deea;
+            border-radius: 9px;
+            color: #718096;
+            font-size: 11px;
+            background: #fbfdff;
+        }
+
+        .feature-note {
+            margin-top: 10px;
+            color: #718096;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        #investigationOperationsPanel .btn {
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        @media(max-width:1100px) {
+            #quickActionsPanel .quick-action-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:600px) {
+            #quickActionsPanel .quick-action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #quickActionsPanel a.quick-action { min-height: 58px; }
+
+            .feature-row { flex-direction: column; }
+
+            .feature-row .feature-meta { text-align: left; }
+        }
+    </style>
+
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+</head>
+
+<body>
+
+<script src="/assets/js/app.js"></script>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+            <div>
+                <strong>POLICE SYSTEM</strong>
+                <small>Investigation Portal</small>
+            </div>
+        </div>
+
+        <div class="sidebar-section">MAIN MENU</div>
+
+        <a href="/pages/dashboard.html">
+            <i class="bi bi-grid"></i>
+            Dashboard
+        </a>
+
+        <a href="/pages/fir_management.html">
+            <i class="bi bi-file-earmark-text"></i>
+            FIR Management
+        </a>
+
+        <a href="/pages/case_linking.html">
+            <i class="bi bi-link-45deg"></i>
+            Case Linking
+        </a>
+
+        <a href="/pages/graph_analysis.html">
+            <i class="bi bi-diagram-3"></i>
+            Graph Analysis
+        </a>
+
+        <a href="/pages/investigation_chain_builder.html">
+            <i class="bi bi-share"></i>
+            Investigation Chain Builder
+        </a>
+
+        <a href="/pages/investigation_timeline.html">
+            <i class="bi bi-clock-history"></i>
+            Investigation Timeline
+        </a>
+
+        <a href="/pages/crime_patterns.html">
+            <i class="bi bi-activity"></i>
+            Crime Patterns
+        </a>
+
+        <a href="/pages/advanced_mathematics.html">
+            <i class="bi bi-calculator"></i>
+            Mathematics Engine
+        </a>
+
+        <a href="/pages/intelligence_dashboard.html" class="active">
+            <i class="bi bi-bar-chart-line"></i>
+            Intelligence Dashboard
+        </a>
+
+        <div class="sidebar-section">COORDINATION</div>
+
+        <a href="/pages/cross_station_coordination.html">
+            <i class="bi bi-diagram-2"></i>
+            Cross-Station Sharing
+        </a>
+
+        <a href="/pages/coordination.html">
+            <i class="bi bi-list-check"></i>
+            Task Coordination
+        </a>
+
+        <div class="sidebar-section">ADMINISTRATION</div>
+
+        <a href="/pages/station_management.html">
+            <i class="bi bi-building"></i>
+            Police Stations
+        </a>
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" id="logoutButton" type="button">
+                <i class="bi bi-box-arrow-right me-2"></i>
+                Logout
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <div class="topbar-label">
+                    DISCRETE MATHEMATICS + AI/ML
+                </div>
+                <h2>Advanced Intelligence Dashboard</h2>
+            </div>
+
+            <div class="topbar-actions">
+
+                <select id="periodSelect"
+                        class="form-select form-select-sm"
+                        aria-label="Select analysis period">
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="365" selected>Last 365 days</option>
+                    <option value="1095">Last 3 years</option>
+                </select>
+
+                <button id="refreshButton"
+                        class="btn btn-primary btn-sm"
+                        type="button">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+                </button>
+
+            </div>
+        </header>
+
+        <div class="page-content">
+
+            <div id="intelError" class="error-box" hidden></div>
+
+            <!-- WELCOME -->
+            <section class="welcome-panel">
+
+                <div>
+                    <div class="eyebrow">
+                        INVESTIGATION INTELLIGENCE CENTER
+                    </div>
+
+                    <h1>Case Intelligence Overview</h1>
+
+                    <p>
+                        Explainable mathematical analysis,
+                        AI/ML predictions and investigation network insights.
+                        The selected period filters FIRs by incident date
+                        and case links by creation date.
+                    </p>
+                </div>
+
+                <div class="welcome-date" id="updatedAt">
+                    Loading dashboard...
+                </div>
+
+            </section>
+
+            <!-- MAIN STATISTICS -->
+            <section class="stat-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>FIR Records Analysed</small>
+                        <div class="stat-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                    </div>
+                    <strong id="totalFirs">0</strong>
+                    <div class="stat-caption">Selected period</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>Case Links</small>
+                        <div class="stat-icon">
+                            <i class="bi bi-link-45deg"></i>
+                        </div>
+                    </div>
+                    <strong id="totalLinks">0</strong>
+                    <div class="stat-caption">
+                        Recorded candidate relationships
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>Pending Reviews</small>
+                        <div class="stat-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                    <strong id="pendingLinks">0</strong>
+                    <div class="stat-caption">
+                        Awaiting officer review
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <small>Accepted Links</small>
+                        <div class="stat-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                    <strong id="acceptedLinks">0</strong>
+                    <div class="stat-caption">
+                        Officer-reviewed links
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- PRIORITY CENTER + RECENT ACTIVITY -->
+            <div class="dashboard-feature-grid">
+
+                <section class="panel mb-0" id="priorityCenterPanel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Priority Center
+                            </h3>
+                            <p>
+    High-priority FIRs, pending case reviews and overdue investigation tasks.
+</p>
+                        </div>
+                        <span class="status-pill pending" id="priorityCount">
+                            0 ACTIONS
+                        </span>
+                    </div>
+
+                    <div id="priorityCenterList" class="feature-list">
+                        <div class="feature-empty">
+                            Loading review priorities...
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel mb-0" id="recentActivityPanel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>
+                                <i class="bi bi-clock-history me-1"></i>
+                                Recent Activity
+                            </h3>
+                           <p>
+    Recent FIR registrations and candidate-link review activity.
+</p>
+                        </div>
+                    </div>
+
+                    <div id="recentActivityList" class="feature-list">
+                        <div class="feature-empty">
+                            Loading recent activity...
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- CROSS-STATION INTELLIGENCE + INVESTIGATION OPERATIONS -->
+            
+
+            <!-- QUICK ACTIONS
+            <section class="panel" id="quickActionsPanel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>
+                            <i class="bi bi-lightning-charge me-1"></i>
+                            Quick Actions
+                        </h3>
+                        <p>
+                            Jump directly to the main investigation workflows.
+                        </p>
+                    </div>
+                </div> -->
+
+                <!-- <div class="quick-action-grid">
+
+                    <a class="quick-action"
+                       href="/pages/fir_management.html">
+                        <i class="bi bi-search"></i>
+                        Search / Manage FIRs
+                    </a>
+
+                    <a class="quick-action"
+                       href="/pages/case_linking.html">
+                        <i class="bi bi-link-45deg"></i>
+                        Case Linking
+                    </a>
+
+                    <a class="quick-action"
+                       href="/pages/graph_analysis.html">
+                        <i class="bi bi-diagram-3"></i>
+                        Graph Analysis
+                    </a>
+
+                    <a class="quick-action"
+                       href="/pages/cross_station_coordination.html">
+                        <i class="bi bi-diagram-2"></i>
+                        Cross-Station Coordination
+                    </a>
+
+                    <a class="quick-action"
+                       href="/pages/investigation_chain_builder.html">
+                        <i class="bi bi-share"></i>
+                        Investigation Chain
+                    </a>
+
+                    <a class="quick-action"
+                       href="/pages/investigation_timeline.html">
+                        <i class="bi bi-clock-history"></i>
+                        Investigation Timeline
+                    </a>
+
+                    <a class="quick-action"
+                       href="/pages/advanced_mathematics.html">
+                        <i class="bi bi-calculator"></i>
+                        Mathematics Engine
+                    </a>
+
+                    <a class="quick-action"
+                       href="/pages/crime_patterns.html">
+                        <i class="bi bi-activity"></i>
+                        Crime Pattern Analysis
+                    </a>
+
+                </div> -->
+            <!-- </section> -->
+
+            <!-- FIR-WISE EXPLORER -->
+            <section class="panel" id="firExplorerPanel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>
+                            <i class="bi bi-search me-1"></i>
+                            FIR-wise Intelligence Explorer
+                        </h3>
+
+                        <p>
+                            Search an authorized FIR to inspect its candidate
+                            relationships and focused accepted-relationship network.
+                        </p>
+                    </div>
+
+                    <span class="status-pill">FIR EXPLORER</span>
+                </div>
+
+                <div class="fir-explorer-search">
+
+                    <div>
+                        <label for="firExplorerSearch"
+                               class="form-label small fw-bold">
+                            Search FIR Number
+                        </label>
+
+                        <input type="search"
+                               class="form-control form-control-sm"
+                               id="firExplorerSearch"
+                               placeholder="Type at least 2 characters of FIR number..."
+                               autocomplete="off"
+                               maxlength="50">
+
+                        <div class="fir-explorer-status" id="firSearchStatus">
+                            Enter at least 2 characters to search FIRs present in your authorized case-link records.
+                        </div>
+
+                        <div id="firSearchResults"
+                             class="fir-search-results"
+                             hidden></div>
+                    </div>
+
+                    <div>
+                        <label for="firExplorerSelect"
+                               class="form-label small fw-bold">
+                            Selected FIR
+                        </label>
+
+                        <select id="firExplorerSelect"
+                                class="form-select form-select-sm"
+                                disabled>
+                            <option value="">No FIR selected</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button type="button"
+                                id="clearFirExplorerButton"
+                                class="btn btn-outline-secondary btn-sm"
+                                disabled>
+                            <i class="bi bi-x-circle me-1"></i>
+                            Clear Selection
+                        </button>
+                    </div>
+
+                </div>
+
+                <div id="firExplorerProfile" class="mt-3">
+                    <div class="notice">
+                        No FIR selected. The dashboard currently displays
+                        the full authorized investigation network.
+                    </div>
+                </div>
+
+            </section>
+
+            
+
+            <!-- SCORE AND REVIEW DISTRIBUTION -->
+            <div class="content-grid">
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Mathematical vs ML Score</h3>
+                            <p>
+                                Two separate measurements;
+                                neither determines guilt.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="score-row">
+
+                        <div class="score-box">
+                            <small>Average Mathematical Score</small>
+                            <strong id="averageMath">N/A</strong>
+                            <div class="score-track">
+                                <span id="mathScoreBar" style="width:0%"></span>
+                            </div>
+                        </div>
+
+                        <div class="score-box">
+                            <small>Average ML Score</small>
+                            <strong id="averageML">N/A</strong>
+                            <div class="score-track">
+                                <span id="mlScoreBar" style="width:0%"></span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="notice">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Mathematical similarity is calculated from recorded
+                        attributes. ML score is the model's output for a
+                        candidate FIR pair. The ML score is not a calibrated
+                        probability of guilt or proof that two FIRs are related.
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Case Link Review Distribution</h3>
+                            <p>Human officer review status</p>
+                        </div>
+                    </div>
+
+                    <div id="reviewBars">
+                        <p class="muted-text">Loading review data...</p>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- RECENT CASE LINKS -->
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent FIR Relationship Suggestions</h3>
+                        <p>
+                            Select View Details to inspect matched,
+                            different and missing attributes.
+                        </p>
+                    </div>
+
+                    <span class="status-pill">EXPLAINABLE RESULTS</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>FIR A</th>
+                                <th>Station A</th>
+                                <th>FIR B</th>
+                                <th>Station B</th>
+                                <th>Math Score</th>
+                                <th>ML Score</th>
+                                <th>Review</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="linksBody">
+                            <tr>
+                                <td colspan="8">Loading case links...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- FIR-SPECIFIC CANDIDATE LINKS
+            <section class="panel" id="firCandidateLinksPanel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>
+                            <i class="bi bi-diagram-2 me-1"></i>
+                            Selected FIR Candidate Relationships
+                        </h3>
+                        <p>
+                            Case links involving the selected FIR,
+                            loaded from the authorized case-links API.
+                        </p>
+                    </div>
+
+                    <span class="status-pill" id="firCandidateCount">
+                        0 CANDIDATES
+                    </span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>FIR A</th>
+                                <th>Station A</th>
+                                <th>FIR B</th>
+                                <th>Station B</th>
+                                <th>Math Score</th>
+                                <th>ML Score</th>
+                                <th>Review</th>
+                                <th>Details / Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="firCandidatesBody">
+                            <tr>
+                                <td colspan="8" class="text-center text-muted">
+                                    Select an FIR to load its candidate relationships.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </section> -->
+
+            <!-- SELECTED CASE LINK DETAILS -->
+            <section class="panel" id="linkDetailPanel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Case Link Explainability</h3>
+                        <p>
+                            Attribute-level comparison for the selected FIR pair.
+                        </p>
+                    </div>
+
+                    <span class="status-pill" id="detailReviewStatus">
+                        NO LINK SELECTED
+                    </span>
+                </div>
+
+                <div id="linkDetailSummary" class="muted-text mb-3">
+                    Select a case link from the table to view its explanation.
+                </div>
+
+                <div class="detail-grid">
+
+                    <div class="detail-box">
+                        <h4>
+                            <i class="bi bi-check-circle text-success me-1"></i>
+                            Matched Attributes
+                        </h4>
+                        <div id="matchedAttributes">
+                            <span class="detail-empty">No data selected.</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <h4>
+                            <i class="bi bi-exclamation-circle text-danger me-1"></i>
+                            Different Attributes
+                        </h4>
+                        <div id="differentAttributes">
+                            <span class="detail-empty">No data selected.</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <h4>
+                            <i class="bi bi-question-circle text-warning me-1"></i>
+                            Missing Attributes
+                        </h4>
+                        <div id="missingAttributes">
+                            <span class="detail-empty">No data selected.</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="notice mt-3">
+                    Missing information is treated as unknown.
+                    It must not automatically be treated as a mismatch.
+                </div>
+
+            </section>
+
+          
+
+            <!-- TEMPORAL AND CATEGORY ANALYSIS -->
+            <div class="content-grid">
+
+                <!-- <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Monthly Crime Trend</h3>
+                            <p>FIR distribution by incident month</p>
+                        </div>
+                    </div>
+
+                    <canvas id="monthlyChart" height="150"></canvas>
+                </section> -->
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Incident Type Distribution</h3>
+                            <p>Most frequently recorded incident types</p>
+                        </div>
+                    </div>
+
+                    <div id="incidentTypeBars">
+                        <p class="muted-text">Loading...</p>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- STATION AND HOTSPOT -->
+            <div class="content-grid">
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Station-wise FIR Comparison</h3>
+                            <p>
+                                Comparison within the user's authorized scope
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="stationBars">
+                        <p class="muted-text">Loading...</p>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Geographic Coordinate Hotspots</h3>
+                            <p>Approximate coordinate grid clusters</p>
+                        </div>
+                    </div>
+
+                    <div id="hotspotsList">
+                        <p class="muted-text">Loading...</p>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- MACHINE LEARNING MODEL PERFORMANCE -->
+          
+            
+
+            <!-- FOOTER -->
+            <footer class="footer">
+                Police Case System — Advanced Intelligence Dashboard
+
+                <div id="lastUpdated">
+                    Waiting for data...
+                </div>
+            </footer>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- JAVASCRIPT LIBRARIES -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.4/cytoscape.min.js"></script>
+
+<!-- DASHBOARD JAVASCRIPT -->
+<script
+    type="module"
+    src="/assets/js/intelligence_dashboard.js">
+    
+</script>
+<script src="/assets/js/intelligence_dashboard_enhancements.js"></script></body>
+</html>

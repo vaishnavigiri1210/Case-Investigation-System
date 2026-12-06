@@ -1,0 +1,831 @@
+<!-- #no -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigation Intelligence Hub | Police Case System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --ii-primary: #1d4ed8;
+            --ii-dark: #0f172a;
+            --ii-muted: #64748b;
+            --ii-border: #e2e8f0;
+            --ii-bg: #f4f7fb;
+        }
+
+        body {
+            background: var(--ii-bg);
+            color: #172033;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .ii-page {
+            padding: 24px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .ii-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .ii-heading h2 {
+            font-weight: 800;
+            letter-spacing: -.5px;
+            margin-bottom: 6px;
+        }
+
+        .ii-subtitle {
+            color: var(--ii-muted);
+            margin: 0;
+        }
+
+        .ii-card {
+            background: #fff;
+            border: 1px solid var(--ii-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, .045);
+        }
+
+        .ii-card-header {
+            padding: 17px 20px;
+            border-bottom: 1px solid var(--ii-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .ii-card-body {
+            padding: 20px;
+        }
+
+        .ii-section-title {
+            font-size: 1rem;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .ii-stat {
+            padding: 17px;
+            height: 100%;
+        }
+
+        .ii-stat-label {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--ii-muted);
+            font-weight: 700;
+        }
+
+        .ii-stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-top: 7px;
+            line-height: 1.2;
+        }
+
+        .ii-stat-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 1.2rem;
+        }
+
+        .ii-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--ii-border);
+            margin-bottom: 20px;
+        }
+
+        .ii-tab {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-weight: 700;
+            padding: 12px 17px;
+            border-bottom: 3px solid transparent;
+        }
+
+        .ii-tab.active {
+            color: var(--ii-primary);
+            border-bottom-color: var(--ii-primary);
+        }
+
+        .ii-panel {
+            display: none;
+        }
+
+        .ii-panel.active {
+            display: block;
+        }
+
+        #chainGraph {
+            width: 100%;
+            height: 520px;
+            border: 1px solid var(--ii-border);
+            border-radius: 12px;
+            background:
+                radial-gradient(#dbe4f0 1px, transparent 1px);
+            background-size: 19px 19px;
+        }
+
+        .ii-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 13px;
+            color: var(--ii-muted);
+            font-size: .8rem;
+        }
+
+        .ii-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ii-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .ii-status {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 30px;
+            padding: 5px 10px;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .3px;
+        }
+
+        .status-pending {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .status-verified {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .ii-table th {
+            font-size: .76rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: .45px;
+            white-space: nowrap;
+        }
+
+        .ii-table td {
+            vertical-align: middle;
+            font-size: .88rem;
+        }
+
+        .ii-form-label {
+            font-size: .82rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            border-color: #dbe3ee;
+            border-radius: 9px;
+            padding: 10px 12px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #93b4fa;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .ii-btn {
+            border-radius: 9px;
+            font-weight: 700;
+            padding: 9px 14px;
+        }
+
+        .ii-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .ii-timeline::before {
+            content: "";
+            position: absolute;
+            left: 9px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: #dbe4f0;
+        }
+
+        .ii-timeline-item {
+            position: relative;
+            padding: 0 0 24px 15px;
+        }
+
+        .ii-timeline-marker {
+            position: absolute;
+            left: -27px;
+            top: 4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563eb;
+            border: 4px solid #dbeafe;
+            z-index: 1;
+        }
+
+        .ii-timeline-content {
+            border: 1px solid var(--ii-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            background: #fff;
+        }
+
+        .ii-timeline-date {
+            color: var(--ii-muted);
+            font-size: .76rem;
+            font-weight: 650;
+        }
+
+        .ii-timeline-title {
+            font-weight: 750;
+            margin: 5px 0;
+        }
+
+        .ii-empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--ii-muted);
+        }
+
+        .ii-empty i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 9px;
+        }
+
+        .ii-note {
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: .83rem;
+        }
+
+        .ii-alert-area {
+            position: sticky;
+            top: 12px;
+            z-index: 1050;
+        }
+
+        .ii-small-muted {
+            color: var(--ii-muted);
+            font-size: .78rem;
+        }
+
+        .ii-loading {
+            opacity: .65;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .ii-page {
+                padding: 14px;
+            }
+
+            #chainGraph {
+                height: 390px;
+            }
+
+            .ii-card-body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Existing application navigation/layout can be injected by app.js -->
+
+    <main class="ii-page">
+
+        <div class="ii-alert-area" id="alertArea"></div>
+
+        <!-- PAGE HEADING -->
+        <section class="ii-heading">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge text-bg-primary">INTELLIGENCE MODULE</span>
+                    <span class="badge text-bg-light border text-dark">Discrete Mathematics</span>
+                </div>
+
+                <h2>
+                    <i class="bi bi-diagram-3-fill text-primary me-2"></i>
+                    Investigation Intelligence Hub
+                </h2>
+
+                <p class="ii-subtitle">
+                    Build investigation relationships and maintain a chronological case activity record.
+                </p>
+            </div>
+
+            <div style="min-width:260px">
+                <label for="firSelector" class="ii-form-label">SELECT INVESTIGATION FIR</label>
+                <select id="firSelector" class="form-select">
+                    <option value="">Loading accessible FIRs...</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="ii-card ii-stat">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="ii-stat-label">Graph Entities</div>
+                            <div class="ii-stat-value" id="statEntities">0</div>
+                        </div>
+                        <div class="ii-stat-icon bg-primary-subtle text-primary">
+                            <i class="bi bi-diagram-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="ii-card ii-stat">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="ii-stat-label">Relationships</div>
+                            <div class="ii-stat-value" id="statLinks">0</div>
+                        </div>
+                        <div class="ii-stat-icon bg-info-subtle text-info">
+                            <i class="bi bi-bezier2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="ii-card ii-stat">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="ii-stat-label">Pending Review</div>
+                            <div class="ii-stat-value" id="statPending">0</div>
+                        </div>
+                        <div class="ii-stat-icon bg-warning-subtle text-warning">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="ii-card ii-stat">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="ii-stat-label">Timeline Events</div>
+                            <div class="ii-stat-value" id="statEvents">0</div>
+                        </div>
+                        <div class="ii-stat-icon bg-success-subtle text-success">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE TABS -->
+        <div class="ii-tabs">
+            <button class="ii-tab active" type="button" data-panel="chainPanel">
+                <i class="bi bi-diagram-3 me-1"></i>
+                Investigation Chain Builder
+            </button>
+
+            <button class="ii-tab" type="button" data-panel="timelinePanel">
+                <i class="bi bi-clock-history me-1"></i>
+                Investigation Timeline
+            </button>
+        </div>
+
+        <!-- =================================================
+             INVESTIGATION CHAIN BUILDER
+        ================================================== -->
+        <section class="ii-panel active" id="chainPanel">
+
+            <div class="row g-3">
+
+                <!-- GRAPH -->
+                <div class="col-12 col-xl-8">
+                    <div class="ii-card h-100">
+
+                        <div class="ii-card-header">
+                            <div>
+                                <h5 class="ii-section-title">Investigation Relationship Graph</h5>
+                                <div class="ii-small-muted">
+                                    Visual representation of FIR-related entities
+                                </div>
+                            </div>
+
+                            <button class="btn btn-outline-primary btn-sm ii-btn"
+                                    id="refreshGraphBtn" type="button">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Refresh Graph
+                            </button>
+                        </div>
+
+                        <div class="ii-card-body">
+                            <div id="chainGraph"></div>
+
+                            <div class="ii-legend">
+                                <span class="ii-legend-item">
+                                    <span class="ii-dot" style="background:#2563eb"></span> FIR
+                                </span>
+                                <span class="ii-legend-item">
+                                    <span class="ii-dot" style="background:#7c3aed"></span> Person
+                                </span>
+                                <span class="ii-legend-item">
+                                    <span class="ii-dot" style="background:#0891b2"></span> Vehicle
+                                </span>
+                                <span class="ii-legend-item">
+                                    <span class="ii-dot" style="background:#d97706"></span> Evidence
+                                </span>
+                                <span class="ii-legend-item">
+                                    <span class="ii-dot" style="background:#059669"></span> Location
+                                </span>
+                            </div>
+
+                            <div class="ii-note mt-3">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Graph relationships are investigative leads. A relationship marked
+                                Verified records an officer's review; it does not establish guilt
+                                or prove an allegation.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CREATE LINK FORM -->
+                <div class="col-12 col-xl-4">
+                    <div class="ii-card h-100">
+                        <div class="ii-card-header">
+                            <div>
+                                <h5 class="ii-section-title">Create Relationship</h5>
+                                <div class="ii-small-muted">Connect two FIR entities</div>
+                            </div>
+                            <i class="bi bi-node-plus text-primary fs-4"></i>
+                        </div>
+
+                        <div class="ii-card-body">
+                            <form id="chainForm">
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="sourceEntity">
+                                        SOURCE ENTITY
+                                    </label>
+                                    <select class="form-select" id="sourceEntity" required>
+                                        <option value="">Select source entity</option>
+                                    </select>
+                                </div>
+
+                                <div class="text-center mb-3">
+                                    <i class="bi bi-arrow-down-up text-primary fs-4"></i>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="targetEntity">
+                                        TARGET ENTITY
+                                    </label>
+                                    <select class="form-select" id="targetEntity" required>
+                                        <option value="">Select target entity</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="relationType">
+                                        RELATIONSHIP TYPE
+                                    </label>
+                                    <select class="form-select" id="relationType" required>
+                                        <option value="">Select relationship</option>
+                                        <option value="ASSOCIATED_WITH">Associated With</option>
+                                        <option value="PRESENT_AT">Present At</option>
+                                        <option value="OWNED_BY">Owned By</option>
+                                        <option value="USED_IN">Used In</option>
+                                        <option value="RECOVERED_FROM">Recovered From</option>
+                                        <option value="CONNECTED_TO">Connected To</option>
+                                        <option value="WITNESS_TO">Witness To</option>
+                                        <option value="EVIDENCE_OF">Evidence Of</option>
+                                        <option value="LOCATED_AT">Located At</option>
+                                        <option value="CUSTOM">Other / Custom</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="relationDescription">
+                                        DESCRIPTION / REASON
+                                    </label>
+                                    <textarea class="form-control"
+                                              id="relationDescription"
+                                              rows="4"
+                                              maxlength="5000"
+                                              placeholder="Describe why these entities are connected..."></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 ii-btn" id="createLinkBtn">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Create Pending Relationship
+                                </button>
+
+                                <p class="ii-small-muted mt-3 mb-0">
+                                    New relationships are saved with Pending status until reviewed.
+                                </p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RELATIONSHIP REVIEW TABLE -->
+                <div class="col-12">
+                    <div class="ii-card">
+                        <div class="ii-card-header">
+                            <div>
+                                <h5 class="ii-section-title">Relationship Review Register</h5>
+                                <div class="ii-small-muted">
+                                    Review, verify or reject recorded relationships
+                                </div>
+                            </div>
+
+                            <select class="form-select form-select-sm" id="linkStatusFilter"
+                                    style="width:160px">
+                                <option value="ALL">All statuses</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="VERIFIED">Verified</option>
+                                <option value="REJECTED">Rejected</option>
+                            </select>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover ii-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Source</th>
+                                        <th>Relationship</th>
+                                        <th>Target</th>
+                                        <th>Description</th>
+                                        <th>Status</th>
+                                        <th style="min-width:190px">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="relationshipTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-4">
+                                            Select a FIR to load relationships.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================
+             INVESTIGATION TIMELINE
+        ================================================== -->
+        <section class="ii-panel" id="timelinePanel">
+
+            <div class="row g-3">
+
+                <!-- TIMELINE -->
+                <div class="col-12 col-xl-8">
+                    <div class="ii-card">
+                        <div class="ii-card-header">
+                            <div>
+                                <h5 class="ii-section-title">Chronological Investigation Record</h5>
+                                <div class="ii-small-muted">
+                                    Events recorded against the selected FIR
+                                </div>
+                            </div>
+
+                            <button class="btn btn-outline-primary btn-sm ii-btn"
+                                    id="refreshTimelineBtn" type="button">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Refresh
+                            </button>
+                        </div>
+
+                        <div class="ii-card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                <span class="ii-small-muted" id="timelineFirLabel">
+                                    No FIR selected
+                                </span>
+
+                                <span class="badge text-bg-light border text-dark"
+                                      id="timelineCount">
+                                    0 Events
+                                </span>
+                            </div>
+
+                            <div id="timelineContainer">
+                                <div class="ii-empty">
+                                    <i class="bi bi-clock-history"></i>
+                                    Select a FIR to view its investigation timeline.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADD EVENT -->
+                <div class="col-12 col-xl-4">
+                    <div class="ii-card">
+                        <div class="ii-card-header">
+                            <div>
+                                <h5 class="ii-section-title">Add Investigation Event</h5>
+                                <div class="ii-small-muted">
+                                    Record an officer-created update
+                                </div>
+                            </div>
+                            <i class="bi bi-calendar-plus text-primary fs-4"></i>
+                        </div>
+
+                        <div class="ii-card-body">
+                            <form id="timelineForm">
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="eventType">
+                                        EVENT CATEGORY
+                                    </label>
+                                    <select class="form-select" id="eventType">
+                                        <option value="INVESTIGATION_UPDATE">Investigation Update</option>
+                                        <option value="OFFICER_VISIT">Officer Visit</option>
+                                        <option value="WITNESS_STATEMENT">Witness Statement</option>
+                                        <option value="QUESTIONING">Questioning</option>
+                                        <option value="SITE_INSPECTION">Site Inspection</option>
+                                        <option value="DOCUMENT_RECEIVED">Document Received</option>
+                                        <option value="COURT_UPDATE">Court Update</option>
+                                        <option value="OTHER">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="eventTitle">
+                                        EVENT TITLE
+                                    </label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="eventTitle"
+                                           maxlength="200"
+                                           required
+                                           placeholder="Enter event title">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="eventDate">
+                                        EVENT DATE AND TIME
+                                    </label>
+                                    <input type="datetime-local"
+                                           class="form-control"
+                                           id="eventDate">
+                                    <div class="ii-small-muted mt-1">
+                                        Leave blank to use the current date and time.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="ii-form-label" for="eventDescription">
+                                        EVENT DESCRIPTION
+                                    </label>
+                                    <textarea class="form-control"
+                                              id="eventDescription"
+                                              rows="5"
+                                              maxlength="10000"
+                                              placeholder="Enter investigation update details..."></textarea>
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100 ii-btn"
+                                        id="addEventBtn">
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Add Timeline Event
+                                </button>
+                            </form>
+
+                            <hr class="my-4">
+
+                            <div class="ii-note">
+                                <i class="bi bi-shield-check me-1"></i>
+                                System events such as FIR registration, evidence uploads
+                                and task activity are displayed automatically when records
+                                exist. Officer-created events are stored separately.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="text-center py-4 ii-small-muted">
+            Police Case Intelligence System
+            <span class="mx-1">•</span>
+            Investigation Intelligence Hub
+        </footer>
+
+    </main>
+
+    <!-- RELATIONSHIP REVIEW MODAL -->
+    <div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Review Relationship</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <form id="reviewForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="reviewLinkId">
+
+                        <div class="mb-3">
+                            <label class="ii-form-label" for="reviewDecision">
+                                REVIEW DECISION
+                            </label>
+                            <select class="form-select" id="reviewDecision" required>
+                                <option value="VERIFIED">Verify Relationship</option>
+                                <option value="REJECTED">Reject Relationship</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="ii-form-label" for="reviewRemarks">
+                                REVIEW REMARKS
+                            </label>
+                            <textarea class="form-control"
+                                      id="reviewRemarks"
+                                      rows="4"
+                                      maxlength="5000"
+                                      placeholder="Enter review remarks..."></textarea>
+                        </div>
+
+                        <div class="ii-note mt-3">
+                            Verification records the review decision. It does not
+                            establish criminal guilt or replace legal evidence.
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light ii-btn"
+                                data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary ii-btn"
+                                id="submitReviewBtn">
+                            Save Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+
+    <script src="/assets/js/app.js"></script>
+    <script src="/assets/js/advanced_mathematics.js"></script>
+</body>
+</html>

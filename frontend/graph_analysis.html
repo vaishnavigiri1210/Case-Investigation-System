@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Analysis | Police Case System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <style>
+        :root {
+            --navy: #14243a;
+            --navy-light: #203a59;
+            --background: #f3f6fa;
+            --border: #e5eaf1;
+            --muted: #718096;
+        }
+
+        body {
+            background: var(--background);
+            color: #26364a;
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
+
+        .topbar {
+            background: var(--navy);
+            color: white;
+            padding: 17px 28px;
+            box-shadow: 0 3px 15px rgba(15, 30, 50, .12);
+        }
+
+        .brand {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .topbar a {
+            color: #dbe6f3;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .page-container {
+            max-width: 1500px;
+            margin: auto;
+            padding: 30px 24px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 750;
+            color: var(--navy);
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: 0 4px 16px rgba(20, 36, 58, .035);
+        }
+
+        .stat-card {
+            padding: 19px;
+            height: 100%;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 650;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .stat-value {
+            font-size: 29px;
+            font-weight: 750;
+            color: var(--navy);
+            margin-top: 8px;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: #edf3fa;
+            color: #315b86;
+            font-size: 18px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .section-description {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .control-panel {
+            padding: 20px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 650;
+            color: #53647a;
+        }
+
+        .form-select,
+        .form-control {
+            border-color: #dce3ec;
+            min-height: 42px;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: var(--navy);
+            border-color: var(--navy);
+        }
+
+        .btn-primary:hover {
+            background: var(--navy-light);
+            border-color: var(--navy-light);
+        }
+
+        #graphCanvas {
+            width: 100%;
+            height: 570px;
+            background: radial-gradient(circle, #e8edf4 1px, transparent 1px);
+            background-size: 22px 22px;
+            border-radius: 10px;
+        }
+
+        .graph-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            color: #53647a;
+            margin-right: 15px;
+            margin-bottom: 8px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .algorithm-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            height: 100%;
+        }
+
+        .algorithm-heading {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .algorithm-output {
+            margin-top: 12px;
+            max-height: 230px;
+            overflow-y: auto;
+            font-size: 12px;
+            color: #53647a;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .node-chip {
+            display: inline-block;
+            background: #eaf0f7;
+            color: #263d59;
+            border-radius: 6px;
+            padding: 5px 8px;
+            margin: 3px;
+            font-size: 11px;
+        }
+
+        .component-card {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px;
+            margin-bottom: 9px;
+            background: #fff;
+        }
+
+        .component-heading {
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--navy);
+            margin-bottom: 7px;
+        }
+
+        .empty-state {
+            color: var(--muted);
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+        }
+
+        .notice {
+            background: #fff8e8;
+            border: 1px solid #f3dfad;
+            color: #765719;
+            border-radius: 9px;
+            padding: 12px 15px;
+            font-size: 12px;
+        }
+
+        #alertArea .alert {
+            font-size: 13px;
+        }
+
+        @media(max-width: 768px) {
+            .page-container {
+                padding: 20px 13px;
+            }
+
+            #graphCanvas {
+                height: 440px;
+            }
+
+            .topbar {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <script src="/assets/js/app.js"></script>
+
+    <header class="topbar">
+        <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="brand">
+                <i class="bi bi-shield-lock-fill me-2"></i>
+                POLICE CASE INTELLIGENCE SYSTEM
+            </div>
+
+            <nav class="d-flex flex-wrap gap-3">
+                <a href="/pages/dashboard.html">Dashboard</a>
+                <a href="/pages/case_linking.html">Case Linking</a>
+                <a href="/pages/coordination.html">Coordination</a>
+                <a href="#" id="logoutBtn">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+
+        <!-- PAGE HEADER -->
+
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <div class="page-title">
+                    <i class="bi bi-diagram-3 me-2"></i>
+                    Investigation Graph Analysis
+                </div>
+
+                <div class="page-subtitle mt-1">
+                    Visualize relationships between FIRs, persons, vehicles,
+                    evidence and police stations.
+                </div>
+            </div>
+
+            <span class="badge text-bg-light border p-2">
+                Discrete Mathematics Engine
+            </span>
+        </div>
+
+        <div id="alertArea" class="mb-3"></div>
+
+        <!-- GRAPH CONFIGURATION -->
+
+        <section class="panel control-panel mb-4">
+
+            <div class="section-title mb-1">Graph Configuration</div>
+
+            <div class="section-description mb-3">
+                Configure the investigation graph and traversal starting point.
+            </div>
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-5">
+                    <label class="form-label" for="startFirSelect">
+                        Starting FIR
+                    </label>
+
+                    <select id="startFirSelect" class="form-select">
+                        <option value="">All FIRs / No starting FIR</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-check mb-2">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="includePending"
+                        >
+
+                        <label class="form-check-label small" for="includePending">
+                            Include pending suggestions
+                        </label>
+                    </div>
+
+                    <div class="section-description">
+                        Accepted links are included by default.
+                    </div>
+                </div>
+
+                <div class="col-md-4 d-flex flex-wrap gap-2">
+                    <button id="analyzeBtn" class="btn btn-primary px-4">
+                        <i class="bi bi-cpu me-1"></i>
+                        Analyze Graph
+                    </button>
+
+                    <button id="refreshBtn" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Refresh
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- STATISTICS -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="panel stat-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">Total Nodes</div>
+                            <div class="stat-value" id="totalNodes">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-circle-square"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="panel stat-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">Total Edges</div>
+                            <div class="stat-value" id="totalEdges">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-bezier2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="panel stat-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">Connected Components</div>
+                            <div class="stat-value" id="totalComponents">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-diagram-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="panel stat-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">Articulation Points</div>
+                            <div class="stat-value" id="totalArticulation">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-node-plus"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="panel stat-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">Graph Bridges</div>
+                            <div class="stat-value" id="totalBridges">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-signpost-split"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="panel stat-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">Accepted Links</div>
+                            <div class="stat-value" id="acceptedLinks">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-link-45deg"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="panel stat-card">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-label">Pending Links</div>
+                            <div class="stat-value" id="pendingLinks">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- GRAPH VISUALIZATION -->
+
+        <section class="panel p-3 p-md-4 mb-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+
+                <div>
+                    <div class="section-title">
+                        Investigation Relationship Network
+                    </div>
+
+                    <div class="section-description">
+                        Select a node or relationship to inspect its details.
+                    </div>
+                </div>
+
+                <div class="graph-toolbar">
+
+                    <button id="fitBtn" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrows-fullscreen me-1"></i>
+                        Fit
+                    </button>
+
+                    <button id="layoutBtn" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-diagram-3 me-1"></i>
+                        Rearrange
+                    </button>
+
+                    <button id="exportBtn" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-download me-1"></i>
+                        Export PNG
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+
+            <div class="row g-2 mb-3">
+
+                <div class="col-md-6">
+                    <input
+                        type="search"
+                        id="graphSearch"
+                        class="form-control"
+                        placeholder="Search FIR number or person name..."
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <select id="nodeTypeFilter" class="form-select">
+                        <option value="ALL">All Node Types</option>
+                        <option value="FIR">FIR</option>
+                        <option value="PERSON">Person</option>
+                        <option value="VEHICLE">Vehicle</option>
+                        <option value="EVIDENCE">Evidence</option>
+                        <option value="STATION">Police Station</option>
+                        <option value="EXTERNAL_FIR">External FIR</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button
+                        id="resetFilterBtn"
+                        class="btn btn-outline-secondary w-100"
+                    >
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Reset
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- LEGEND -->
+
+            <div class="mb-3">
+
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:#315f9b"></span>
+                    FIR
+                </span>
+
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:#16866a"></span>
+                    Person
+                </span>
+
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:#d58a22"></span>
+                    Vehicle
+                </span>
+
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:#8055b5"></span>
+                    Evidence
+                </span>
+
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:#64748b"></span>
+                    Station
+                </span>
+
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:#9b5960"></span>
+                    External FIR
+                </span>
+
+            </div>
+
+            <div class="section-description mb-2">
+                <span class="me-3">
+                    <span class="text-success fw-bold">━━</span>
+                    Accepted relationship
+                </span>
+
+                <span>
+                    <span style="color:#d58a22" class="fw-bold">┅┅</span>
+                    Pending suggestion
+                </span>
+            </div>
+
+            <div id="graphCanvas"></div>
+
+            <div id="selectedNodeInfo" class="section-description mt-3">
+                Select a graph node to view its details.
+            </div>
+
+        </section>
+
+        <!-- GRAPH ALGORITHMS -->
+
+        <div class="section-title mb-1">
+            Graph Algorithm Analysis
+        </div>
+
+        <div class="section-description mb-3">
+            Traversal and connectivity results generated by the
+            Discrete Mathematics engine.
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-6">
+                <div class="algorithm-box">
+                    <div class="algorithm-heading">
+                        <i class="bi bi-arrow-down-right-circle me-1"></i>
+                        Breadth First Search (BFS)
+                    </div>
+
+                    <div class="section-description">
+                        Level-wise graph traversal from the selected FIR.
+                    </div>
+
+                    <div id="bfsOutput" class="algorithm-output">
+                        Select a starting FIR to run BFS.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="algorithm-box">
+                    <div class="algorithm-heading">
+                        <i class="bi bi-signpost-split me-1"></i>
+                        Depth First Search (DFS)
+                    </div>
+
+                    <div class="section-description">
+                        Depth-oriented traversal from the selected FIR.
+                    </div>
+
+                    <div id="dfsOutput" class="algorithm-output">
+                        Select a starting FIR to run DFS.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="algorithm-box">
+                    <div class="algorithm-heading">
+                        <i class="bi bi-diagram-2 me-1"></i>
+                        Connected Components
+                    </div>
+
+                    <div class="section-description">
+                        Groups of nodes connected through graph relationships.
+                    </div>
+
+                    <div id="componentsOutput" class="algorithm-output">
+                        No analysis available.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="algorithm-box">
+                    <div class="algorithm-heading">
+                        <i class="bi bi-node-plus me-1"></i>
+                        Articulation Points
+                    </div>
+
+                    <div class="section-description">
+                        Nodes whose removal would increase graph components.
+                    </div>
+
+                    <div id="articulationOutput" class="algorithm-output">
+                        No analysis available.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="algorithm-box">
+                    <div class="algorithm-heading">
+                        <i class="bi bi-signpost-split me-1"></i>
+                        Graph Bridges
+                    </div>
+
+                    <div class="section-description">
+                        Edges whose removal would increase the number
+                        of connected components.
+                    </div>
+
+                    <div id="bridgesOutput" class="algorithm-output">
+                        No analysis available.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SAFETY NOTICE -->
+
+        <div class="notice mb-4">
+            <i class="bi bi-info-circle-fill me-1"></i>
+
+            Graph connections are investigative relationship indicators only.
+            They do not establish guilt, identity or criminal intent.
+            All suggested connections require authorized human review.
+        </div>
+
+        <div class="text-center section-description pb-3">
+            Police Case Intelligence System · Graph Analysis Module
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.4/cytoscape.min.js"></script>
+    <script src="/assets/js/graph.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account & Personnel Management</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <style>
+        body {
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .field textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 17px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .primary-btn {
+            background: #173b68;
+            color: #fff;
+        }
+
+        .secondary-btn {
+            background: #e2e8f0;
+            color: #172033;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            display: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .note {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .preview {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: none;
+            margin-top: 10px;
+            border: 2px solid #dbeafe;
+        }
+
+        @media(max-width:650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .page {
+                padding: 12px;
+            }
+        }
+    </style>
+
+<link rel="stylesheet" href="/assets/css/ui-shell.css">
+</head>
+
+<body>
+<script src="/assets/js/app.js"></script>
+
+
+<main class="page">
+
+    <header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
+        <div>
+            <h1>Account & Personnel Management</h1>
+            <p id="pageDescription">Manage authorized personnel accounts.</p>
+        </div>
+
+        <button class="secondary-btn" id="backButton">
+            Dashboard
+        </button>
+    </header>
+
+    <div id="messageBox" class="message" role="alert"></div>
+
+    <!-- ADMIN: STATION + CHIEF OFFICER -->
+
+    <section class="panel" id="adminRegistrationPanel" hidden>
+
+        <h2>Register Police Station & Chief Officer</h2>
+
+        <p class="note">
+            Admin creates a station and its Chief Officer account together.
+        </p>
+
+        <form id="adminRegistrationForm">
+
+            <h3>Police Station Details</h3>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="stationCode">Station Code *</label>
+                    <input id="stationCode" name="station_code"
+                           maxlength="30" required>
+                </div>
+
+                <div class="field">
+                    <label for="stationName">Station Name *</label>
+                    <input id="stationName" name="station_name"
+                           maxlength="150" required>
+                </div>
+
+                <div class="field">
+                    <label for="district">District *</label>
+                    <input id="district" name="district"
+                           maxlength="100" required>
+                </div>
+
+                <div class="field">
+                    <label for="state">State</label>
+                    <input id="state" name="state"
+                           value="Maharashtra" maxlength="100">
+                </div>
+
+                <div class="field full">
+                    <label for="stationAddress">Address</label>
+                    <textarea id="stationAddress" name="address"></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="stationContact">Station Contact Number</label>
+                    <input id="stationContact"
+                           name="station_contact_number"
+                           maxlength="20">
+                </div>
+
+                <div class="field">
+                    <label for="stationEmail">Station Email</label>
+                    <input id="stationEmail"
+                           name="station_email" type="email"
+                           maxlength="150">
+                </div>
+
+            </div>
+
+            <hr style="margin:25px 0;border:0;border-top:1px solid #e2e8f0;">
+
+            <h3>Chief Officer Details</h3>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="chiefName">Full Name *</label>
+                    <input id="chiefName" name="chief_full_name"
+                           maxlength="150" required>
+                </div>
+
+                <div class="field">
+                    <label for="chiefEmail">Email *</label>
+                    <input id="chiefEmail" name="chief_email"
+                           type="email" maxlength="150" required>
+                </div>
+
+                <div class="field">
+                    <label for="chiefBadge">Badge Number</label>
+                    <input id="chiefBadge" name="chief_badge_number"
+                           maxlength="50">
+                </div>
+
+                <div class="field">
+                    <label for="chiefPhone">Mobile Number</label>
+                    <input id="chiefPhone" name="chief_phone_number"
+                           maxlength="20">
+                </div>
+
+                <div class="field">
+                    <label for="chiefPassword">Initial Password *</label>
+                    <input id="chiefPassword" name="chief_password"
+                           type="password" minlength="8"
+                           autocomplete="new-password" required>
+                    <p class="note">Minimum 8 characters. Admin sets this password.</p>
+                </div>
+
+                <div class="field">
+                    <label for="chiefPhoto">Chief Officer Profile Photo *</label>
+                    <input id="chiefPhoto" name="chief_photo"
+                           type="file"
+                           accept="image/jpeg,image/png,image/webp"
+                           required>
+                    <img id="chiefPreview" class="preview" alt="Chief Officer preview">
+                    <p class="note">JPG, PNG or WEBP. Maximum 5 MB.</p>
+                </div>
+
+                <div class="field full">
+                    <button type="submit" class="primary-btn" id="adminSubmitButton">
+                        Create Station & Chief Officer
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- CHIEF OFFICER: INVESTIGATOR REGISTRATION -->
+
+    <section class="panel" id="investigatorRegistrationPanel" hidden>
+
+        <h2>Register New Policeman / Investigator</h2>
+
+        <p class="note" id="assignedStationText">
+            New investigator will automatically be assigned to your station.
+        </p>
+
+        <form id="investigatorRegistrationForm">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="investigatorName">Full Name *</label>
+                    <input id="investigatorName" name="full_name"
+                           maxlength="150" required>
+                </div>
+
+                <div class="field">
+                    <label for="investigatorEmail">Email *</label>
+                    <input id="investigatorEmail" name="email"
+                           type="email" maxlength="150" required>
+                </div>
+
+                <div class="field">
+                    <label for="investigatorBadge">Badge Number</label>
+                    <input id="investigatorBadge" name="badge_number"
+                           maxlength="50">
+                </div>
+
+                <div class="field">
+                    <label for="investigatorPhone">Mobile Number</label>
+                    <input id="investigatorPhone" name="phone_number"
+                           maxlength="20">
+                </div>
+
+                <div class="field">
+                    <label for="investigatorPassword">Initial Password *</label>
+                    <input id="investigatorPassword" name="password"
+                           type="password" minlength="8"
+                           autocomplete="new-password" required>
+                    <p class="note">Chief Officer sets this password.</p>
+                </div>
+
+                <div class="field">
+                    <label for="investigatorPhoto">Profile Photo *</label>
+                    <input id="investigatorPhoto" name="profile_photo"
+                           type="file"
+                           accept="image/jpeg,image/png,image/webp"
+                           required>
+                    <img id="investigatorPreview" class="preview" alt="Investigator preview">
+                    <p class="note">JPG, PNG or WEBP. Maximum 5 MB.</p>
+                </div>
+
+                <div class="field full">
+                    <button type="submit" class="primary-btn"
+                            id="investigatorSubmitButton">
+                        Register Investigator
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ALL ROLES: CHANGE OWN PASSWORD -->
+
+    <section class="panel">
+
+        <h2>Change My Password</h2>
+
+        <p class="note">
+            You can change your password at any time.
+        </p>
+
+        <form id="changePasswordForm">
+
+            <div class="form-grid">
+
+                <div class="field full">
+                    <label for="currentPassword">Current Password *</label>
+                    <input id="currentPassword"
+                           type="password"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="newPassword">New Password *</label>
+                    <input id="newPassword"
+                           type="password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">Confirm New Password *</label>
+                    <input id="confirmPassword"
+                           type="password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           required>
+                </div>
+
+                <div class="field full">
+                    <button type="submit" class="primary-btn"
+                            id="changePasswordButton">
+                        Change Password
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script src="/assets/js/account_management.js"></script>
+
+</body>
+</html>

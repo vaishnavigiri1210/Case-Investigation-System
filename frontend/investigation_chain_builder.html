@@ -1,0 +1,924 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Investigation Chain Builder | Police Investigation System</title>
+
+    <!-- Existing dashboard styles -->
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+
+    <style>
+        :root {
+            --chain-primary: #2457d6;
+            --chain-dark: #101d36;
+            --chain-muted: #748096;
+            --chain-border: #e7ecf3;
+            --chain-bg: #f3f6fb;
+            --chain-card: #ffffff;
+        }
+
+        body {
+            background: var(--chain-bg);
+            font-family: Inter, Arial, sans-serif;
+            color: #172033;
+        }
+
+        .chain-page {
+            padding: 26px;
+            max-width: 1700px;
+            margin: 0 auto;
+        }
+
+        /* PAGE HEADER */
+
+        .chain-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chain-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--chain-primary);
+            background: #eaf0ff;
+            border: 1px solid #dce6ff;
+            border-radius: 30px;
+            padding: 6px 11px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .7px;
+            margin-bottom: 12px;
+        }
+
+        .chain-title {
+            font-size: clamp(25px, 3vw, 33px);
+            font-weight: 800;
+            letter-spacing: -.8px;
+            margin: 0 0 8px;
+            color: #14213b;
+        }
+
+        .chain-subtitle {
+            color: var(--chain-muted);
+            font-size: 14px;
+            margin: 0;
+            max-width: 680px;
+            line-height: 1.7;
+        }
+
+        .chain-header-actions {
+            display: flex;
+            align-items: end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .fir-select-wrap {
+            min-width: 280px;
+        }
+
+        .fir-select-wrap label {
+            display: block;
+            font-size: 12px;
+            font-weight: 750;
+            margin-bottom: 7px;
+            color: #526078;
+        }
+
+        .fir-select-wrap .form-select {
+            min-height: 44px;
+            border: 1px solid #dce3ee;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: none;
+        }
+
+        .fir-select-wrap .form-select:focus {
+            border-color: var(--chain-primary);
+            box-shadow: 0 0 0 3px rgba(36, 87, 214, .10);
+        }
+
+        .chain-refresh-btn {
+            min-height: 44px;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-weight: 700;
+        }
+
+        /* STAT CARDS */
+
+        .chain-stat-card {
+            background: var(--chain-card);
+            border: 1px solid var(--chain-border);
+            border-radius: 15px;
+            padding: 19px;
+            height: 100%;
+            box-shadow: 0 5px 20px rgba(20, 35, 60, .035);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .chain-stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 24px rgba(20, 35, 60, .07);
+        }
+
+        .chain-stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chain-stat-label {
+            color: var(--chain-muted);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .chain-stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .icon-blue {
+            background: #eaf0ff;
+            color: #2457d6;
+        }
+
+        .icon-green {
+            background: #e6f7ef;
+            color: #15945d;
+        }
+
+        .icon-orange {
+            background: #fff3df;
+            color: #c47b0b;
+        }
+
+        .chain-stat-value {
+            display: block;
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-top: 12px;
+            color: #172033;
+        }
+
+        .chain-stat-description {
+            display: block;
+            color: #8a95a8;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* COMMON PANELS */
+
+        .chain-panel {
+            background: var(--chain-card);
+            border: 1px solid var(--chain-border);
+            border-radius: 16px;
+            padding: 21px;
+            box-shadow: 0 5px 20px rgba(20, 35, 60, .035);
+        }
+
+        .chain-panel-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .chain-panel-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 5px;
+            color: #172033;
+        }
+
+        .chain-panel-description {
+            font-size: 12px;
+            color: var(--chain-muted);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .chain-live-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 30px;
+            background: #e9f8f0;
+            color: #168653;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .chain-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #16a36a;
+        }
+
+        /* GRAPH */
+
+        #graph {
+            width: 100%;
+            height: 570px;
+            background:
+                radial-gradient(#e4eaf3 1px, transparent 1px);
+            background-size: 22px 22px;
+            background-color: #fbfcff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .graph-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 17px;
+            padding-top: 15px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #66738a;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-fir {
+            background: #2457d6;
+        }
+
+        .legend-person {
+            background: #16a36a;
+        }
+
+        .legend-vehicle {
+            background: #f0a52b;
+        }
+
+        .legend-evidence {
+            background: #8b5cf6;
+        }
+
+        /* REVIEW QUEUE */
+
+        #candidateList {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .candidate {
+            background: #ffffff;
+            border: 1px solid #e7ecf3;
+            border-radius: 13px;
+            padding: 17px;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .candidate:hover {
+            border-color: #cbd8f5;
+            box-shadow: 0 5px 17px rgba(30, 60, 120, .05);
+        }
+
+        .candidate-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #172033;
+        }
+
+        .candidate-meta {
+            font-size: 11px;
+            color: var(--chain-muted);
+            margin-top: 4px;
+        }
+
+        .score {
+            font-size: 20px;
+            font-weight: 850;
+            color: var(--chain-primary);
+        }
+
+        .status {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .4px;
+            padding: 5px 9px;
+            border-radius: 30px;
+            background: #fff4d6;
+            color: #956300;
+        }
+
+        .candidate .btn {
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 750;
+            padding: 7px 12px;
+        }
+
+        .candidate-reason {
+            color: #647189;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .chain-empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--chain-muted);
+        }
+
+        .chain-empty i {
+            font-size: 31px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .chain-empty strong {
+            display: block;
+            color: #344158;
+            margin-bottom: 5px;
+        }
+
+        /* INFORMATION NOTICE */
+
+        .chain-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            background: #f0f5ff;
+            border: 1px solid #dce7ff;
+            border-radius: 11px;
+            padding: 13px 15px;
+            color: #40567e;
+            font-size: 11px;
+            line-height: 1.65;
+            margin-top: 17px;
+        }
+
+        .chain-notice i {
+            font-size: 16px;
+            color: var(--chain-primary);
+        }
+
+        /* FOOTER */
+
+        .chain-footer {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #8b95a7;
+            font-size: 11px;
+            padding: 22px 3px 5px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 768px) {
+            .chain-page {
+                padding: 15px;
+            }
+
+            .chain-header {
+                flex-direction: column;
+            }
+
+            .chain-header-actions {
+                width: 100%;
+                align-items: stretch;
+            }
+
+            .fir-select-wrap {
+                min-width: 100%;
+                width: 100%;
+            }
+
+            .chain-refresh-btn {
+                width: 100%;
+            }
+
+            #graph {
+                height: 420px;
+            }
+
+            .chain-panel {
+                padding: 15px;
+            }
+
+            .chain-stat-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <!-- Reuse the same application shell as Dashboard -->
+    <script src="/assets/js/app.js"></script>
+
+    <div class="dashboard-layout" id="dashboardLayout">
+
+        <!-- SIDEBAR: SAME AS DASHBOARD -->
+        <aside class="dashboard-sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">⚖</div>
+                <div>
+                    <strong>POLICE SYSTEM</strong>
+                    <small>Investigation Portal</small>
+                </div>
+            </div>
+
+            <div class="sidebar-user">
+                <img
+                    src="/assets/images/default-avatar.svg"
+                    alt="Profile Photo"
+                    class="user-avatar"
+                    id="sidebarAvatar"
+                >
+
+                <div>
+                    <strong id="sidebarName">Loading...</strong>
+                    <small id="sidebarRole">User</small>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <span class="nav-heading">MAIN MENU</span>
+
+                <a href="/pages/dashboard.html" class="nav-link">
+                    <span>▦</span>
+                    Dashboard
+                </a>
+
+                <a href="/pages/profile.html" class="nav-link">
+                    <span>♙</span>
+                    My Profile
+                </a>
+
+                <a href="/pages/fir_management.html" class="nav-link" data-permission="firs">
+                    <span>▤</span>
+                    FIR Management
+                </a>
+
+                <a href="/pages/person_management.html" class="nav-link">
+                    <span>♙</span>
+                    Person Records
+                </a>
+
+                <a href="/pages/evidence_management.html" class="nav-link">
+                    <span>▣</span>
+                    Evidence Management
+                </a>
+
+                <a href="/pages/case_linking.html" class="nav-link" data-permission="linking">
+                    <span>⇄</span>
+                    Case Linking
+                </a>
+
+                <a href="/pages/graph_analysis.html" class="nav-link" data-permission="graph">
+                    <span>⌘</span>
+                    Graph Analysis
+                </a>
+
+                <a href="/pages/coordination.html" class="nav-link" data-permission="tasks">
+                    <span>☷</span>
+                    Coordination & Tasks
+                </a>
+
+                <span class="nav-heading">INVESTIGATION INTELLIGENCE</span>
+
+                <a
+                    href="/pages/investigation_chain_builder.html"
+                    class="nav-link active"
+                    data-permission="investigation_chain"
+                >
+                    <span>⌘</span>
+                    Investigation Chain Builder
+                </a>
+
+                <span class="nav-heading admin-heading">ADMINISTRATION</span>
+
+                <a
+                    href="/pages/station_management.html"
+                    class="nav-link"
+                    data-permission="stations"
+                >
+                    <span>⌂</span>
+                    Police Stations
+                </a>
+
+                <a
+                    href="/pages/officer_management.html"
+                    class="nav-link"
+                    data-permission="officers"
+                >
+                    <span>♙</span>
+                    Officer Management
+                </a>
+
+                <a href="#" class="nav-link" data-permission="reports">
+                    <span>▥</span>
+                    Reports
+                </a>
+
+                <a
+                    href="/pages/account_management.html"
+                    class="nav-link"
+                    data-permission="accounts"
+                >
+                    <span>♙</span>
+                    Account & Personnel Registration
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button id="logoutButton" class="logout-button">
+                    ↪ Logout
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- TOPBAR -->
+            <header class="dashboard-topbar">
+
+                <div>
+                    <span class="topbar-label">POLICE INVESTIGATION PORTAL</span>
+                    <h2>Investigation Intelligence</h2>
+                </div>
+
+                <div class="topbar-right">
+                    <span class="role-pill" id="rolePill">LOADING</span>
+                </div>
+
+            </header>
+
+            <div class="chain-page">
+
+                <!-- PAGE HEADER -->
+                <section class="chain-header">
+
+                    <div>
+                        <span class="chain-eyebrow">
+                            <i class="bi bi-diagram-3"></i>
+                            INTELLIGENCE MODULE
+                        </span>
+
+                        <h1 class="chain-title">
+                            Investigation Chain Builder
+                        </h1>
+
+                        <p class="chain-subtitle">
+                            Identify potential relationships between FIR records,
+                            visualize verified investigation connections and
+                            review automatically generated candidate matches.
+                        </p>
+                    </div>
+
+                    <div class="chain-header-actions">
+
+                        <div class="fir-select-wrap">
+                            <label for="firSelect">
+                                <i class="bi bi-file-earmark-text me-1"></i>
+                                SELECT INVESTIGATION FIR
+                            </label>
+
+                            <select id="firSelect" class="form-select">
+                                <option value="">Loading FIR records...</option>
+                            </select>
+                        </div>
+
+                        <button
+                            class="btn btn-primary chain-refresh-btn"
+                            id="refreshBtn"
+                            type="button"
+                        >
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Refresh
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <!-- STATISTICS -->
+                <section class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+                        <div class="chain-stat-card">
+
+                            <div class="chain-stat-top">
+                                <span class="chain-stat-label">GRAPH NODES</span>
+                                <span class="chain-stat-icon icon-blue">
+                                    <i class="bi bi-diagram-3"></i>
+                                </span>
+                            </div>
+
+                            <strong class="chain-stat-value" id="nodeCount">0</strong>
+
+                            <span class="chain-stat-description">
+                                FIR and related entity records
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="chain-stat-card">
+
+                            <div class="chain-stat-top">
+                                <span class="chain-stat-label">VERIFIED CONNECTIONS</span>
+                                <span class="chain-stat-icon icon-green">
+                                    <i class="bi bi-link-45deg"></i>
+                                </span>
+                            </div>
+
+                            <strong class="chain-stat-value" id="edgeCount">0</strong>
+
+                            <span class="chain-stat-description">
+                                Approved graph relationships
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="chain-stat-card">
+
+                            <div class="chain-stat-top">
+                                <span class="chain-stat-label">PENDING REVIEWS</span>
+                                <span class="chain-stat-icon icon-orange">
+                                    <i class="bi bi-hourglass-split"></i>
+                                </span>
+                            </div>
+
+                            <strong class="chain-stat-value" id="pendingCount">0</strong>
+
+                            <span class="chain-stat-description">
+                                Suggestions awaiting officer review
+                            </span>
+
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- GRAPH PANEL -->
+                <section class="chain-panel mb-4">
+
+                    <div class="chain-panel-header">
+
+                        <div>
+                            <h3 class="chain-panel-title">
+                                <i class="bi bi-share me-2 text-primary"></i>
+                                Connected Investigation Graph
+                            </h3>
+
+                            <p class="chain-panel-description">
+                                Selected FIR, its related entities and verified FIR connections.
+                            </p>
+                        </div>
+
+                        <span class="chain-live-label">
+                            <span class="chain-live-dot"></span>
+                            LIVE GRAPH
+                        </span>
+
+                    </div>
+
+                    <div id="graph"></div>
+
+                    <div class="graph-legend">
+
+                        <span class="legend-item">
+                            <span class="legend-dot legend-fir"></span>
+                            FIR
+                        </span>
+
+                        <span class="legend-item">
+                            <span class="legend-dot legend-person"></span>
+                            Person
+                        </span>
+
+                        <span class="legend-item">
+                            <span class="legend-dot legend-vehicle"></span>
+                            Vehicle
+                        </span>
+
+                        <span class="legend-item">
+                            <span class="legend-dot legend-evidence"></span>
+                            Evidence
+                        </span>
+
+                    </div>
+
+                    <div class="chain-notice">
+                        <i class="bi bi-shield-check"></i>
+
+                        <div>
+                            <strong>Investigation integrity:</strong>
+                            Pending suggestions are not displayed as verified graph
+                            relationships. Only officer-verified links should appear
+                            in the connected graph. Similarity scores are candidate
+                            ranking aids, not proof of guilt.
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- REVIEW QUEUE -->
+                <section class="chain-panel">
+
+                    <div class="chain-panel-header">
+
+                        <div>
+                            <h3 class="chain-panel-title">
+                                <i class="bi bi-clipboard-check me-2 text-primary"></i>
+                                Officer Review Queue
+                            </h3>
+
+                            <p class="chain-panel-description">
+                                Review automatically identified candidate FIR relationships.
+                                Verify or reject each suggestion after examination.
+                            </p>
+                        </div>
+
+                        <span class="badge text-bg-warning" id="reviewQueueBadge">
+                            Pending Review
+                        </span>
+
+                    </div>
+
+                    <div id="candidateList">
+
+                        <div class="chain-empty">
+                            <i class="bi bi-inbox"></i>
+                            <strong>No FIR selected</strong>
+                            Select an FIR to generate investigation suggestions.
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- FOOTER -->
+                <footer class="chain-footer">
+
+                    <span>Police Investigation System · Investigation Intelligence Hub</span>
+
+                    <span>
+                        Authorized investigation use only
+                    </span>
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Existing application scripts -->
+    <script src="/assets/js/profile.js"></script>
+    <script src="/assets/js/investigation_chain_builder.js"></script>
+
+    <script>
+        /*
+         * Page-level role visibility for this module.
+         * Backend APIs must still enforce actual authorization.
+         */
+
+        document.addEventListener("DOMContentLoaded", async () => {
+
+            const token =
+                sessionStorage.getItem("access_token") ||
+                sessionStorage.getItem("token") ||
+                localStorage.getItem("access_token") ||
+                localStorage.getItem("token");
+
+            const tokenType =
+                sessionStorage.getItem("token_type") || "bearer";
+
+            const chainLink = document.querySelector(
+                '[data-permission="investigation_chain"]'
+            );
+
+            const rolePill = document.getElementById("rolePill");
+
+            if (!token) {
+                window.location.replace("/");
+                return;
+            }
+
+            try {
+
+                const response = await fetch("/api/dashboard/stats", {
+                    headers: {
+                        "Authorization": `${tokenType} ${token}`,
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (response.status === 401) {
+                    sessionStorage.clear();
+                    window.location.replace("/");
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to verify user permissions.");
+                }
+
+                const data = await response.json();
+
+                const role = String(
+                    data.user?.role || ""
+                ).toUpperCase();
+
+                if (rolePill) {
+                    rolePill.textContent = role.replaceAll("_", " ");
+                }
+
+                const allowedRoles = [
+                    "STATION_OFFICER",
+                    "INVESTIGATOR",
+                    "CHIEF_OFFICER"
+                ];
+
+                const allowed = allowedRoles.includes(role);
+
+                if (chainLink) {
+                    chainLink.style.display = allowed ? "" : "none";
+                }
+
+                if (!allowed) {
+                    document.querySelector(".chain-page").innerHTML = `
+                        <div class="alert alert-danger mt-4">
+                            You do not have permission to access
+                            the Investigation Chain Builder.
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                console.error("Role verification:", error);
+
+                if (chainLink) {
+                    chainLink.style.display = "none";
+                }
+            }
+
+        });
+    </script>
+
+</body>
+</html>

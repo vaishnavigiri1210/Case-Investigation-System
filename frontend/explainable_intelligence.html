@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14243b">
+    <title>Explainable Crime Intelligence | Police Case System</title>
+
+    <!-- Existing Bootstrap layout and icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Universal role-based sidebar, topbar and responsive shell from the project ZIP -->
+    <link href="/assets/css/ui-shell.css" rel="stylesheet">
+
+    <!-- Explainable Intelligence page styles -->
+    <style>
+
+        :root {
+            --primary: #2447a8;
+            --primary-light: #edf2ff;
+            --sidebar: #111c35;
+            --sidebar-hover: #20345f;
+            --page-bg: #f4f6fb;
+            --text: #202b3c;
+            --muted: #718096;
+            --border: #e5e9f1;
+            --green: #168653;
+            --orange: #c47a16;
+            --red: #c74444;
+            --purple: #7554b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .app-layout {
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: var(--sidebar);
+            color: #fff;
+            padding: 22px 15px;
+            transition: transform 0.25s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 10px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            margin-bottom: 22px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #3157bd;
+            font-size: 21px;
+        }
+
+        .brand-title {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .brand-subtitle {
+            color: #aab8d3;
+            font-size: 11px;
+        }
+
+        .nav-heading {
+            color: #8191b1;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #c4cee0;
+            font-size: 13px;
+            padding: 11px 13px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            text-decoration: none;
+        }
+
+        .sidebar .nav-link i {
+            font-size: 17px;
+        }
+
+        .sidebar .nav-link:hover {
+            color: #fff;
+            background: var(--sidebar-hover);
+        }
+
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: #3157bd;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 20px;
+            left: 15px;
+            right: 15px;
+            color: #91a0bd;
+            font-size: 11px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            padding: 15px 8px 0;
+        }
+
+        /* MAIN */
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            min-height: 72px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 15px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-heading {
+            font-size: 20px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .page-subheading {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .content-wrapper {
+            padding: 26px 28px 40px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .mobile-menu {
+            display: none;
+        }
+
+        /* INTRO */
+
+        .intro-card {
+            background: linear-gradient(120deg, #1e3d91, #315bc2);
+            border-radius: 14px;
+            padding: 25px 27px;
+            color: #fff;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 22px rgba(35, 67, 150, 0.12);
+        }
+
+        .intro-card h2 {
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .intro-card p {
+            color: #e0e8ff;
+            font-size: 13px;
+            max-width: 850px;
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        .intro-icon {
+            font-size: 42px;
+            opacity: 0.9;
+        }
+
+        /* STAT CARDS */
+
+        .stat-card {
+            height: 100%;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 19px;
+            box-shadow: 0 3px 12px rgba(25, 40, 70, 0.025);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .icon-blue {
+            color: var(--primary);
+            background: #edf2ff;
+        }
+
+        .icon-green {
+            color: var(--green);
+            background: #e9f8f0;
+        }
+
+        .icon-orange {
+            color: var(--orange);
+            background: #fff5e6;
+        }
+
+        .icon-purple {
+            color: var(--purple);
+            background: #f2edff;
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: 750;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 21px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(25, 40, 70, 0.025);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 17px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* THEORY */
+
+        .theory-card {
+            height: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 17px;
+            background: #fff;
+        }
+
+        .theory-card h6 {
+            font-size: 13px;
+            font-weight: 750;
+            margin: 11px 0 7px;
+        }
+
+        .theory-card p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.65;
+            margin: 0;
+        }
+
+        .theory-icon {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 9px;
+            font-size: 17px;
+        }
+
+        /* FILTERS */
+
+        .filter-input,
+        .filter-select {
+            min-height: 39px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .filter-input {
+            min-width: 220px;
+        }
+
+        /* TABLE */
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background: #f7f9fd;
+            color: #64718a;
+            font-size: 10px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 13px 12px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody td {
+            padding: 13px 12px;
+            font-size: 12px;
+            border-color: #edf0f5;
+        }
+
+        .fir-link {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .fir-link:hover {
+            text-decoration: underline;
+        }
+
+        .score-value {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .status-accepted {
+            color: #137347;
+            background: #e5f6ed;
+        }
+
+        .status-rejected {
+            color: #b33333;
+            background: #fdeaea;
+        }
+
+        .status-pending {
+            color: #a5680c;
+            background: #fff3dc;
+        }
+
+        .status-needs {
+            color: #6843a8;
+            background: #f0eaff;
+        }
+
+        .status-default {
+            color: #586579;
+            background: #edf0f5;
+        }
+
+        .view-button {
+            border: 1px solid #dce4f4;
+            background: #f7f9ff;
+            color: var(--primary);
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .view-button:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* DETAIL */
+
+        .detail-section {
+            background: #f8faff;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 14px;
+            height: 100%;
+        }
+
+        .detail-section h6 {
+            font-size: 12px;
+            font-weight: 750;
+            margin-bottom: 11px;
+        }
+
+        .attribute-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 11px;
+            padding: 6px 0;
+            border-bottom: 1px solid #edf0f5;
+            overflow-wrap: anywhere;
+        }
+
+        .attribute-item:last-child {
+            border-bottom: 0;
+        }
+
+        .attribute-item i {
+            margin-top: 2px;
+        }
+
+        .explanation-box {
+            background: #f2f5ff;
+            border-left: 3px solid var(--primary);
+            padding: 13px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .score-bar {
+            height: 7px;
+            background: #e9edf5;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 7px;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: #3157bd;
+            border-radius: 10px;
+        }
+
+        /* STATES */
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 35px;
+            display: block;
+            margin-bottom: 12px;
+            color: #9aa8bf;
+        }
+
+        .empty-state h6 {
+            color: var(--text);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .loading-state {
+            padding: 45px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .method-note {
+            border: 1px solid #f0dfb9;
+            background: #fffaf0;
+            color: #795a22;
+            border-radius: 9px;
+            padding: 14px 16px;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu {
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .topbar {
+                padding: 13px 15px;
+            }
+
+            .content-wrapper {
+                padding: 17px 13px 30px;
+            }
+
+            .intro-card {
+                padding: 20px;
+            }
+
+            .intro-icon {
+                display: none;
+            }
+
+            .page-heading {
+                font-size: 17px;
+            }
+
+            .filter-input {
+                min-width: 100%;
+            }
+        }
+    
+
+/* Explainable Intelligence page inside the universal PCS shell */
+.content-wrapper {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.page-actions-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.page-context {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.page-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.page-action-buttons .btn {
+    min-height: 36px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+/* Avoid conflicts with the global shell's spacing and width rules. */
+.pcs-content .content-wrapper {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+@media (max-width: 576px) {
+    .page-actions-toolbar {
+        align-items: flex-start;
+    }
+    .page-action-buttons {
+        width: 100%;
+    }
+    .page-action-buttons .btn {
+        flex: 1 1 auto;
+    }
+    .panel {
+        padding: 15px;
+    }
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+}
+
+.pagination-container button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #fff;
+    color: #374151;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.pagination-container button:hover {
+    background: #f3f4f6;
+}
+
+.pagination-container button.active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+}
+
+.pagination-container button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pagination-info {
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+
+    </style>
+</head>
+<body>
+    <!--
+      The universal shell in /assets/js/app.js creates the persistent sidebar,
+      user profile area, topbar, mobile menu and sign-out action.
+      Keep this page focused on its own content; do not add a second sidebar.
+    -->
+    <div class="content-wrapper">
+
+<div class="page-actions-toolbar">
+    <div class="page-context">
+        <i class="bi bi-diagram-3 me-1"></i>
+        Mathematical &amp; Intelligence Lab <span class="mx-1">/</span> Explainable Intelligence
+    </div>
+    <div class="page-action-buttons">
+        <button class="btn btn-outline-primary" id="backToLab" type="button">
+            <i class="bi bi-arrow-left me-1"></i> Back to Lab
+        </button>
+        <button class="btn btn-primary" id="refreshAnalysis" type="button">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh Analysis
+        </button>
+    </div>
+</div>
+
+<section class="intro-card">
+<div class="d-flex justify-content-between align-items-center">
+<div>
+<h2>
+<i class="bi bi-lightbulb me-2"></i>
+                            Understand Why Cases Are Linked
+                        </h2>
+<p>
+                            This module presents stored mathematical and machine-learning
+                            case-link scores along with matched, different and missing
+                            attributes. It helps authorized officers understand the
+                            available reasons behind a candidate case connection.
+                        </p>
+</div>
+<div class="intro-icon">
+<i class="bi bi-diagram-3"></i>
+</div>
+</div>
+</section>
+ ERROR MESSAGE 
+<div class="alert alert-danger hidden" id="errorContainer" role="alert">
+<i class="bi bi-exclamation-triangle-fill me-2"></i>
+<span id="errorMessage"></span>
+</div>
+ SUMMARY CARDS 
+<section class="row g-3 mb-4">
+<div class="col-12 col-sm-6 col-xl-3">
+<div class="stat-card">
+<div class="stat-top">
+<span class="stat-label">Total Case Links</span>
+<span class="stat-icon icon-blue">
+<i class="bi bi-diagram-3"></i>
+</span>
+</div>
+<div class="stat-value" id="totalLinks">—</div>
+<div class="stat-description">
+                            Links returned by the backend
+                        </div>
+</div>
+</div>
+<div class="col-12 col-sm-6 col-xl-3">
+<div class="stat-card">
+<div class="stat-top">
+<span class="stat-label">Accepted Links</span>
+<span class="stat-icon icon-green">
+<i class="bi bi-check-circle"></i>
+</span>
+</div>
+<div class="stat-value" id="acceptedLinks">—</div>
+<div class="stat-description">
+                            Links with ACCEPTED review status
+                        </div>
+</div>
+</div>
+<div class="col-12 col-sm-6 col-xl-3">
+<div class="stat-card">
+<div class="stat-top">
+<span class="stat-label">Pending Reviews</span>
+<span class="stat-icon icon-orange">
+<i class="bi bi-hourglass-split"></i>
+</span>
+</div>
+<div class="stat-value" id="pendingLinks">—</div>
+<div class="stat-description">
+                            Links awaiting review
+                        </div>
+</div>
+</div>
+<div class="col-12 col-sm-6 col-xl-3">
+<div class="stat-card">
+<div class="stat-top">
+<span class="stat-label">Needs More Information</span>
+<span class="stat-icon icon-purple">
+<i class="bi bi-info-circle"></i>
+</span>
+</div>
+<div class="stat-value" id="needsInfoLinks">—</div>
+<div class="stat-description">
+                            Links requiring additional information
+                        </div>
+</div>
+</div>
+</section>
+ CONCEPTS 
+<section class="panel">
+<div class="panel-heading">
+<div>
+<h3 class="panel-title">
+                            Explainability Framework
+                        </h3>
+<div class="panel-subtitle">
+                            How the case-link information is presented
+                        </div>
+</div>
+</div>
+<div class="row g-3">
+<div class="col-12 col-md-6 col-xl-3">
+<div class="theory-card">
+<div class="theory-icon">
+<i class="bi bi-calculator"></i>
+</div>
+<h6>Mathematical Score</h6>
+<p>
+                                Displays the stored similarity score calculated
+                                using the project's mathematical case-linking method.
+                            </p>
+</div>
+</div>
+<div class="col-12 col-md-6 col-xl-3">
+<div class="theory-card">
+<div class="theory-icon">
+<i class="bi bi-cpu"></i>
+</div>
+<h6>ML Score</h6>
+<p>
+                                Displays the stored machine-learning score associated
+                                with the candidate case link.
+                            </p>
+</div>
+</div>
+<div class="col-12 col-md-6 col-xl-3">
+<div class="theory-card">
+<div class="theory-icon">
+<i class="bi bi-speedometer2"></i>
+</div>
+<h6>Final Review Score</h6>
+<p>
+                                Displays the stored combined review score available
+                                for the case-link record.
+                            </p>
+</div>
+</div>
+<div class="col-12 col-md-6 col-xl-3">
+<div class="theory-card">
+<div class="theory-icon">
+<i class="bi bi-list-check"></i>
+</div>
+<h6>Attribute Explanation</h6>
+<p>
+                                Shows matched, different and missing attributes
+                                to make the comparison easier to inspect.
+                            </p>
+</div>
+</div>
+</div>
+</section>
+ LINK TABLE 
+<section class="panel">
+<div class="panel-heading">
+<div>
+<h3 class="panel-title">
+                            Case Link Analysis
+                        </h3>
+<div class="panel-subtitle">
+                            Select a case link to inspect its scores and attributes
+                        </div>
+</div>
+<div class="d-flex gap-2 flex-wrap">
+<input class="form-control filter-input" id="searchInput" placeholder="Search FIR number or link ID" type="search"/>
+<select class="form-select filter-select" id="statusFilter" style="min-width: 150px;">
+<option value="ALL">All Statuses</option>
+<option value="PENDING">Pending</option>
+<option value="ACCEPTED">Accepted</option>
+<option value="REJECTED">Rejected</option>
+<option value="NEEDS_MORE_INFORMATION">
+                                Needs More Information
+                            </option>
+</select>
+</div>
+</div>
+<div class="loading-state" id="tableLoading">
+<div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+<div>Loading case-link analysis...</div>
+</div>
+<div class="empty-state hidden" id="tableEmpty">
+<i class="bi bi-diagram-3"></i>
+<h6>No Case Links Available</h6>
+<p>
+                        No case-link records were returned for your permitted data scope.
+                    </p>
+</div>
+<div class="empty-state hidden" id="noSearchResults">
+<i class="bi bi-search"></i>
+<h6>No Matching Records</h6>
+<p>
+                        Try another FIR number, link ID or review status.
+                    </p>
+</div>
+<div class="table-responsive hidden" id="tableContainer">
+<table class="table table-hover">
+<thead>
+<tr>
+<th>Link ID</th>
+<th>FIR 1</th>
+<th>FIR 2</th>
+<th>Math Score</th>
+<th>ML Score</th>
+<th>Final Score</th>
+<th>Review Status</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody id="linksTableBody"></tbody>
+</table>
+</div>
+<div class="d-flex justify-content-between align-items-center mt-3">
+<small class="text-muted" id="resultCount">
+                        0 records
+                    </small>
+</div>
+<!-- Pagination Controls -->
+<div id="pagination" class="pagination-container"></div>
+<div id="paginationInfo" class="pagination-info"></div>
+</section>
+ SELECTED LINK DETAILS 
+<section class="panel hidden" id="detailPanel">
+<div class="panel-heading">
+<div>
+<h3 class="panel-title">
+<i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                            Case Link Explanation
+                        </h3>
+<div class="panel-subtitle" id="selectedLinkTitle">
+                            Selected case-link details
+                        </div>
+</div>
+<button class="btn btn-sm btn-outline-secondary" id="closeDetails">
+<i class="bi bi-x-lg me-1"></i>
+                        Close
+                    </button>
+</div>
+<!-- SCORES -->
+<div class="row g-3 mb-4">
+<div class="col-12 col-md-4">
+<div class="detail-section">
+<div class="d-flex justify-content-between">
+<span class="small text-muted">Mathematical Score</span>
+<strong id="detailMathScore">—</strong>
+</div>
+<div class="score-bar">
+<div class="score-bar-fill" id="mathScoreBar" style="width:0%"></div>
+</div>
+</div>
+</div>
+<div class="col-12 col-md-4">
+<div class="detail-section">
+<div class="d-flex justify-content-between">
+<span class="small text-muted">ML Score</span>
+<strong id="detailMLScore">—</strong>
+</div>
+<div class="score-bar">
+<div class="score-bar-fill" id="mlScoreBar" style="width:0%"></div>
+</div>
+</div>
+</div>
+<div class="col-12 col-md-4">
+<div class="detail-section">
+<div class="d-flex justify-content-between">
+<span class="small text-muted">Final Review Score</span>
+<strong id="detailFinalScore">—</strong>
+</div>
+<div class="score-bar">
+<div class="score-bar-fill" id="finalScoreBar" style="width:0%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- ATTRIBUTES -->
+<div class="row g-3 mb-4">
+<div class="col-12 col-lg-4">
+<div class="detail-section">
+<h6 class="text-success">
+<i class="bi bi-check-circle me-1"></i>
+                                Matched Attributes
+                            </h6>
+<div id="matchedAttributes"></div>
+</div>
+</div>
+<div class="col-12 col-lg-4">
+<div class="detail-section">
+<h6 class="text-danger">
+<i class="bi bi-x-circle me-1"></i>
+                                Different Attributes
+                            </h6>
+<div id="differentAttributes"></div>
+</div>
+</div>
+<div class="col-12 col-lg-4">
+<div class="detail-section">
+<h6 class="text-warning">
+<i class="bi bi-question-circle me-1"></i>
+                                Missing Attributes
+                            </h6>
+<div id="missingAttributes"></div>
+</div>
+</div>
+</div>
+<!-- EXPLANATION -->
+<div class="mb-3">
+<h6 class="panel-title mb-3">
+                        Explanation
+                    </h6>
+<div class="explanation-box" id="linkExplanation">
+                        No explanation available.
+                    </div>
+</div>
+<!-- ADDITIONAL INFORMATION -->
+<div class="row g-3 mt-2">
+<div class="col-12 col-md-6">
+<div class="detail-section">
+<div class="small text-muted mb-1">
+                                Review Status
+                            </div>
+<div id="detailReviewStatus"></div>
+</div>
+</div>
+<div class="col-12 col-md-6">
+<div class="detail-section">
+<div class="small text-muted mb-1">
+                                ML Model Version
+                            </div>
+<div class="fw-semibold small" id="detailModelVersion">
+                                Not provided
+                            </div>
+</div>
+</div>
+</div>
+<div class="method-note mt-3" id="humanReviewNotice">
+<i class="bi bi-shield-exclamation me-2"></i>
+
+                    Case-link scores and attribute comparisons are decision-support
+                    information. They do not establish that two cases are connected.
+                    Human review is required before any investigative conclusion.
+
+                </div>
+</section>
+ METHODOLOGY NOTE 
+<section class="method-note mb-4">
+<strong>
+<i class="bi bi-info-circle me-1"></i>
+                    Important interpretation note
+                </strong>
+<div class="mt-1">
+                    This module displays stored case-link scores and comparison
+                    information returned by the backend. A higher score alone
+                    does not prove that two FIRs are related. Missing or different
+                    attributes must be considered, and the final investigative
+                    decision remains with the authorized human reviewer.
+                </div>
+</section>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/app.js"></script>
+    <script src="/assets/js/explainable_intelligence.js"></script>
+</body>
+</html>

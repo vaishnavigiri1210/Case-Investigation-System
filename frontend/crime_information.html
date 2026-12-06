@@ -1,0 +1,855 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crime Information Theory Lab | Police Case System</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/assets/js/app.js"></script>
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .cit-content {
+            width: 100%;
+            max-width: 1600px;
+            padding: 24px;
+            margin: auto;
+        }
+
+        .cit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .cit-breadcrumb {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .cit-breadcrumb a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .cit-header h1 {
+            color: #0f172a;
+            font-size: clamp(23px, 3vw, 30px);
+            font-weight: 850;
+            margin: 0 0 8px;
+        }
+
+        .cit-header p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.7;
+            max-width: 760px;
+            margin: 0;
+        }
+
+        .cit-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .cit-btn {
+            border: 1px solid #dbe3ef;
+            background: #fff;
+            color: #334155;
+            border-radius: 9px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .cit-btn:hover {
+            background: #f8fafc;
+        }
+
+        .cit-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .cit-btn.primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .cit-btn.primary:hover {
+            background: #1d4ed8;
+        }
+
+        .cit-status {
+            margin: 0 0 18px;
+            padding: 11px 14px;
+            background: #f1f5f9;
+            color: #475569;
+            border-radius: 9px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .cit-status.error {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .cit-status.success {
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .cit-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 23px;
+        }
+
+        .cit-stat {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 17px;
+            min-width: 0;
+        }
+
+        .cit-stat-label {
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+        }
+
+        .cit-stat-value {
+            color: #0f172a;
+            font-size: 25px;
+            font-weight: 850;
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .cit-stat-note {
+            color: #94a3b8;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .cit-section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 25px 0 14px;
+        }
+
+        .cit-section-title h2 {
+            color: #0f172a;
+            font-size: 17px;
+            font-weight: 850;
+            margin: 0;
+        }
+
+        .cit-section-title p {
+            color: #64748b;
+            font-size: 11px;
+            margin: 4px 0 0;
+        }
+
+        .cit-concept-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .cit-concept-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .cit-concept-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .cit-concept-heading h3 {
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .cit-concept-heading p {
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .cit-concept-icon {
+            width: 37px;
+            height: 37px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 17px;
+        }
+
+        .cit-formula {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 15px;
+            color: #334155;
+            font-family: "Cambria Math", Georgia, serif;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .cit-result {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .cit-result-value {
+            color: #0f172a;
+            font-size: 27px;
+            font-weight: 850;
+        }
+
+        .cit-result-unit {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .cit-chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .cit-panel {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 19px;
+            min-width: 0;
+        }
+
+        .cit-panel h3 {
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 800;
+            margin: 0 0 5px;
+        }
+
+        .cit-panel-subtitle {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 17px;
+        }
+
+        .cit-chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 290px;
+        }
+
+        .cit-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .cit-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .cit-table th {
+            background: #f8fafc;
+            color: #64748b;
+            text-align: left;
+            padding: 12px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .cit-table td {
+            padding: 12px;
+            color: #334155;
+            font-size: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .cit-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .cit-table .number {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cit-empty {
+            padding: 28px 15px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .cit-method-note {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 11px;
+            padding: 15px;
+            margin-top: 22px;
+            color: #1e40af;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .cit-method-note i {
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .cit-footer {
+            color: #94a3b8;
+            text-align: center;
+            font-size: 10px;
+            padding: 22px 0 5px;
+        }
+
+        @media(max-width: 1050px) {
+            .cit-stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .cit-chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cit-concept-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 650px) {
+            .cit-content {
+                padding: 15px;
+            }
+
+            .cit-concept-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cit-stat-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .cit-stat {
+                padding: 13px;
+            }
+
+            .cit-stat-value {
+                font-size: 21px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .cit-stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="dashboard-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">◉</div>
+            <div>
+                <strong>POLICE SYSTEM</strong>
+                <small>Crime Analytics</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <span class="nav-heading">ANALYTICS</span>
+
+            <a href="/dashboard.html" class="nav-link">
+                ▦ Dashboard
+            </a>
+
+            <a href="/case_linking.html" class="nav-link">
+                ⇄ Case Linking
+            </a>
+
+            <a href="/graph_analysis.html" class="nav-link">
+                ⌘ Graph Analysis
+            </a>
+
+            <a href="/crime_patterns.html" class="nav-link">
+                ◉ Crime Patterns
+            </a>
+
+            <a href="/advanced_mathematics.html" class="nav-link">
+                ∑ Mathematics Engine
+            </a>
+
+            <a href="/math_intelligence.html" class="nav-link">
+                <i class="bi bi-diagram-3"></i>
+                Mathematical & Intelligence Lab
+            </a>
+
+            <a href="/intelligence_dashboard.html" class="nav-link">
+                ▥ Intelligence Dashboard
+            </a>
+
+            <span class="nav-heading">LAB MODULES</span>
+
+            <a href="/crime_information.html"
+               class="nav-link active"
+               aria-current="page">
+                <i class="bi bi-graph-up-arrow"></i>
+                Crime Information Theory
+            </a>
+
+            <a href="/explainable_intelligence.html"
+               class="nav-link">
+                <i class="bi bi-search"></i>
+                Explainable Intelligence
+            </a>
+
+            <a href="/sequential_patterns.html"
+               class="nav-link">
+                <i class="bi bi-bezier2"></i>
+                Sequential Patterns
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" id="logoutButton" type="button">
+                ↪ Logout
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="dashboard-main">
+
+        <div class="cit-content">
+
+            <!-- HEADER -->
+
+            <header class="cit-header">
+
+                <div>
+
+                    <div class="cit-breadcrumb">
+                        <a href="/math_intelligence.html">
+                            Mathematical & Intelligence Lab
+                        </a>
+                        / Crime Information Theory
+                    </div>
+
+                    <h1>
+                        <i class="bi bi-graph-up-arrow"></i>
+                        Crime Information Theory Lab
+                    </h1>
+
+                    <p>
+                        Measure uncertainty, information content and
+                        relationships between FIR attributes using
+                        information theory concepts.
+                    </p>
+
+                </div>
+
+                <div class="cit-actions">
+
+                    <button class="cit-btn"
+                            id="backToLab"
+                            type="button">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Lab
+                    </button>
+
+                    <button class="cit-btn primary"
+                            id="refreshAnalysis"
+                            type="button">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Run Analysis
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- API STATUS -->
+
+            <div class="cit-status"
+                 id="analysisStatus"
+                 role="status"
+                 aria-live="polite">
+                <i class="bi bi-arrow-repeat"></i>
+                Connecting to crime information analysis service...
+            </div>
+
+            <!-- STATISTICS -->
+
+            <section class="cit-stat-grid"
+                     aria-label="Information theory statistics">
+
+                <div class="cit-stat">
+                    <div class="cit-stat-label">Analysed FIRs</div>
+                    <div class="cit-stat-value" id="analysedFirs">—</div>
+                    <div class="cit-stat-note">Records included in analysis</div>
+                </div>
+
+                <div class="cit-stat">
+                    <div class="cit-stat-label">Features Analysed</div>
+                    <div class="cit-stat-value" id="featureCount">—</div>
+                    <div class="cit-stat-note">Available FIR attributes</div>
+                </div>
+
+                <div class="cit-stat">
+                    <div class="cit-stat-label">Highest Information Gain</div>
+                    <div class="cit-stat-value" id="highestInformationGain">—</div>
+                    <div class="cit-stat-note" id="highestInformationGainFeature">
+                        Based on returned feature values
+                    </div>
+                </div>
+
+                <div class="cit-stat">
+                    <div class="cit-stat-label">Highest Mutual Information</div>
+                    <div class="cit-stat-value" id="highestMutualInformation">—</div>
+                    <div class="cit-stat-note" id="highestMutualInformationFeature">
+                        Based on returned feature values
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- CORE MEASURES -->
+
+            <div class="cit-section-title">
+                <div>
+                    <h2>Core Information Theory Measures</h2>
+                    <p>
+                        Mathematical measures calculated from accessible FIR data.
+                    </p>
+                </div>
+            </div>
+
+            <section class="cit-concept-grid">
+
+                <article class="cit-concept-card">
+
+                    <div class="cit-concept-heading">
+                        <div>
+                            <h3>1. Shannon Entropy</h3>
+                            <p>
+                                Measures uncertainty in the distribution
+                                of a selected FIR attribute.
+                            </p>
+                        </div>
+
+                        <div class="cit-concept-icon">
+                            <i class="bi bi-pie-chart"></i>
+                        </div>
+                    </div>
+
+                    <div class="cit-formula">
+                        H(X) = − Σ p(x) log₂ p(x)
+                    </div>
+
+                    <div class="cit-result">
+                        <span class="cit-result-value"
+                              id="averageEntropy">—</span>
+                        <span class="cit-result-unit">average bits</span>
+                    </div>
+
+                </article>
+
+                <article class="cit-concept-card">
+
+                    <div class="cit-concept-heading">
+                        <div>
+                            <h3>2. Information Gain</h3>
+                            <p>
+                                Indicates the information contribution
+                                of a feature in relation to the target.
+                            </p>
+                        </div>
+
+                        <div class="cit-concept-icon">
+                            <i class="bi bi-lightbulb"></i>
+                        </div>
+                    </div>
+
+                    <div class="cit-formula">
+                        IG(Y,X) = H(Y) − H(Y|X)
+                    </div>
+
+                    <div class="cit-result">
+                        <span class="cit-result-value"
+                              id="averageInformationGain">—</span>
+                        <span class="cit-result-unit">average bits</span>
+                    </div>
+
+                </article>
+
+                <article class="cit-concept-card">
+
+                    <div class="cit-concept-heading">
+                        <div>
+                            <h3>3. Mutual Information</h3>
+                            <p>
+                                Measures shared information between
+                                a feature and the target variable.
+                            </p>
+                        </div>
+
+                        <div class="cit-concept-icon">
+                            <i class="bi bi-diagram-3"></i>
+                        </div>
+                    </div>
+
+                    <div class="cit-formula">
+                        I(X;Y) = H(X) − H(X|Y)
+                    </div>
+
+                    <div class="cit-result">
+                        <span class="cit-result-value"
+                              id="averageMutualInformation">—</span>
+                        <span class="cit-result-unit">average bits</span>
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- ANALYSIS INFORMATION -->
+
+            <div class="cit-section-title">
+                <div>
+                    <h2>Analysis Configuration</h2>
+                    <p>
+                        Target variable and calculation method reported by the backend.
+                    </p>
+                </div>
+            </div>
+
+            <section class="cit-panel">
+
+                <div class="cit-table-wrap">
+                    <table class="cit-table">
+                        <tbody>
+                            <tr>
+                                <th>Target Variable</th>
+                                <td id="analysisTarget">—</td>
+                            </tr>
+                            <tr>
+                                <th>Analysis Method</th>
+                                <td id="analysisMethod">—</td>
+                            </tr>
+                            <tr>
+                                <th>Analysis Status</th>
+                                <td id="analysisResultStatus">—</td>
+                            </tr>
+                            <tr>
+                                <th>Backend Message</th>
+                                <td id="analysisMessage">—</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <!-- CHARTS -->
+
+            <div class="cit-section-title">
+                <div>
+                    <h2>FIR Feature Information Analysis</h2>
+                    <p>
+                        Compare entropy, information gain and mutual information
+                        for the features returned by the API.
+                    </p>
+                </div>
+            </div>
+
+            <section class="cit-chart-grid">
+
+                <div class="cit-panel">
+
+                    <h3>Feature Information Gain</h3>
+
+                    <div class="cit-panel-subtitle">
+                        Information gain values for available FIR attributes
+                    </div>
+
+                    <div class="cit-chart-wrap">
+                        <canvas id="informationGainChart"></canvas>
+                        <div class="cit-empty"
+                             id="featureChartEmpty"
+                             hidden>
+                            No information gain data is available.
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="cit-panel">
+
+                    <h3>Feature Entropy</h3>
+
+                    <div class="cit-panel-subtitle">
+                        Entropy values for available FIR attributes
+                    </div>
+
+                    <div class="cit-chart-wrap">
+                        <canvas id="entropyChart"></canvas>
+                        <div class="cit-empty"
+                             id="entropyChartEmpty"
+                             hidden>
+                            No entropy data is available.
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FEATURE TABLE -->
+
+            <div class="cit-section-title">
+                <div>
+                    <h2>Feature Information Ranking</h2>
+                    <p>
+                        Features ordered by information gain returned
+                        by the analysis service.
+                    </p>
+                </div>
+            </div>
+
+            <section class="cit-panel">
+
+                <div class="cit-table-wrap">
+
+                    <table class="cit-table">
+
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>FIR Feature</th>
+                                <th>Records</th>
+                                <th>Entropy (bits)</th>
+                                <th>Information Gain</th>
+                                <th>Mutual Information</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="featureTableBody">
+                            <tr>
+                                <td colspan="7" class="cit-empty">
+                                    Waiting for analysis data...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- METHODOLOGY -->
+
+            <div class="cit-method-note">
+
+                <i class="bi bi-info-circle-fill"></i>
+
+                <div>
+                    <strong>Methodology and interpretation</strong><br>
+
+                    Entropy measures uncertainty in an attribute distribution.
+                    Information Gain and Mutual Information describe statistical
+                    information relationships with the configured target variable.
+                    Their values depend on available records, feature categories
+                    and missing data.
+
+                    These measures indicate statistical patterns only.
+                    They do not establish causation, prove a relationship
+                    between individuals or establish criminal involvement.
+                    All findings require authorized human review.
+                </div>
+
+            </div>
+
+            <div class="cit-footer">
+                Mathematical & Intelligence Lab · Crime Information Theory
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/assets/js/crime_information.js"></script>
+
+</body>
+</html>

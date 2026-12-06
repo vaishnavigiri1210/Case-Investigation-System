@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Police Personnel Directory</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <style>
+        body {
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        .directory {
+            max-width: 1450px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .directory-header,
+        .station-header,
+        .chief-header,
+        .officer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .directory-header {
+            margin-bottom: 25px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card,
+        .station-card,
+        .chief-card,
+        .officer-card {
+            background: white;
+            border: 1px solid #e3e8f0;
+            border-radius: 13px;
+            padding: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        }
+
+        .summary-card h2 {
+            font-size: 28px;
+            margin: 8px 0;
+            color: #173b68;
+        }
+
+        .station-card {
+            margin-bottom: 22px;
+        }
+
+        .station-header {
+            border-bottom: 1px solid #e7ebf1;
+            padding-bottom: 15px;
+        }
+
+        .chief-grid,
+        .officer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 15px;
+            margin-top: 17px;
+        }
+
+        .chief-card {
+            background: #f9fbff;
+        }
+
+        .officer-card {
+            background: white;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .profile img,
+        .avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #dce7f5;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #173b68;
+        }
+
+        .profile h3 {
+            margin: 0 0 5px;
+            font-size: 16px;
+        }
+
+        .profile p {
+            margin: 3px 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+            margin-top: 17px;
+        }
+
+        .report-item {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .report-item strong {
+            display: block;
+            font-size: 20px;
+            color: #173b68;
+        }
+
+        .report-item span {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .section-title {
+            margin-top: 24px;
+            font-size: 16px;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 20px;
+        }
+
+        .active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .station-meta {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .message {
+            padding: 15px;
+            background: white;
+            border-radius: 9px;
+            margin: 15px 0;
+        }
+
+        .upload-photo {
+            margin-top: 12px;
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .upload-photo input {
+            width: 100%;
+            margin-top: 7px;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .primary-btn {
+            background: #173b68;
+            color: white;
+        }
+
+        .secondary-btn {
+            background: #e2e8f0;
+            color: #172033;
+        }
+
+        @media(max-width:850px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:500px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .directory {
+                padding: 12px;
+            }
+        }
+    </style>
+
+<link rel="stylesheet" href="/assets/css/ui-shell.css">
+</head>
+
+<body>
+<script src="/assets/js/app.js"></script>
+
+
+<main class="directory">
+
+    <header class="directory-header">
+        <div>
+            <h1>Police Personnel Directory</h1>
+            <p>Police stations, chief officers and investigator performance.</p>
+        </div>
+
+        <div>
+            <button class="secondary-btn" id="refreshButton">
+                Refresh
+            </button>
+
+            <button class="secondary-btn" id="backButton">
+                Dashboard
+            </button>
+        </div>
+    </header>
+
+    <div id="pageMessage" class="message">
+        Loading personnel information...
+    </div>
+
+    <section class="summary-grid">
+
+        <article class="summary-card">
+            <span>Total Police Stations</span>
+            <h2 id="totalStations">0</h2>
+        </article>
+
+        <article class="summary-card">
+            <span>Chief Officers</span>
+            <h2 id="totalChiefs">0</h2>
+        </article>
+
+        <article class="summary-card">
+            <span>Police Investigators</span>
+            <h2 id="totalInvestigators">0</h2>
+        </article>
+
+        <article class="summary-card">
+            <span>Assigned Cases</span>
+            <h2 id="totalCases">0</h2>
+        </article>
+
+    </section>
+
+    <section id="stationContainer"></section>
+
+</main>
+
+<script src="/assets/js/personnel_directory.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1577 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Intelligence & Management | Police Case System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <style>
+        :root {
+            --primary: #173b67;
+            --primary-dark: #102b4c;
+            --page-bg: #f3f6fb;
+            --text-main: #243247;
+            --muted: #718096;
+            --border: #e5eaf1;
+            --success: #218454;
+            --warning: #c57920;
+            --danger: #c64b42;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text-main);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            background: #102b4c;
+            color: #fff;
+            padding: 22px 15px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 10px 25px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            margin-bottom: 22px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: #fff;
+            color: var(--primary);
+            border-radius: 12px;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .brand-name { font-size: 15px; font-weight: 700; }
+        .brand-sub { font-size: 11px; color: #b9c9dc; }
+
+        .nav-label {
+            color: #8fa8c4;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #d5dfeb;
+            text-decoration: none;
+            padding: 11px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            margin: 3px 0;
+            transition: .2s;
+        }
+
+        .side-link:hover,
+        .side-link.active {
+            color: #fff;
+            background: rgba(255,255,255,.13);
+        }
+
+        .side-link.active { border-left: 3px solid #75b5ff; }
+        .side-link i { font-size: 16px; width: 19px; }
+
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            padding: 27px 30px 45px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 13px;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            background: #e8f0fb;
+            color: var(--primary);
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        .user-name { font-size: 13px; font-weight: 650; }
+        .user-role { font-size: 11px; color: var(--muted); }
+
+        .panel {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 3px 14px rgba(20,42,70,.035);
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .panel-header {
+            padding: 17px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .panel-body { padding: 19px 20px; }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 27px 0 13px;
+        }
+
+        .section-heading h5 {
+            font-size: 15px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .section-heading p {
+            font-size: 11px;
+            color: var(--muted);
+            margin: 4px 0 0;
+        }
+
+        .stat-card {
+            width: 100%;
+            text-align: left;
+            padding: 17px 18px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            height: 100%;
+            transition: .18s ease;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .stat-card:hover {
+            border-color: #9db8d8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(20,42,70,.07);
+        }
+
+        .stat-card.active {
+            border: 1.5px solid var(--primary);
+            background: #f4f8ff;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #eaf2ff; color: #2865b5; }
+        .icon-orange { background: #fff2e3; color: #c57920; }
+        .icon-green { background: #e6f7ef; color: #218454; }
+        .icon-red { background: #fff0ef; color: #c64b42; }
+        .icon-purple { background: #f0eaff; color: #7050b5; }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 750;
+            margin-top: 12px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .form-label {
+            color: #42536a;
+            font-size: 12px;
+            font-weight: 650;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            border-color: #dfe6ef;
+            border-radius: 8px;
+            font-size: 13px;
+            min-height: 41px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #8bb3e4;
+            box-shadow: 0 0 0 3px rgba(40,101,181,.1);
+        }
+
+        textarea.form-control { min-height: 85px; }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .btn-sm { font-size: 11px; }
+
+        .table { margin: 0; }
+
+        .table thead th {
+            background: #f7f9fc;
+            color: #617187;
+            font-size: 10px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: .35px;
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 13px 14px;
+            font-size: 12px;
+            vertical-align: middle;
+            border-color: #edf0f5;
+        }
+
+        .table tbody tr:hover { background: #fbfcfe; }
+
+        .status-badge {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .3px;
+        }
+
+        .status-proposed { background: #fff3d9; color: #98620b; }
+        .status-accepted { background: #e3f6eb; color: #187347; }
+        .status-rejected { background: #fde9e8; color: #b53d37; }
+
+        .info-box {
+            background: #f4f8fd;
+            border: 1px solid #e0eaf6;
+            border-radius: 10px;
+            padding: 13px 15px;
+            font-size: 12px;
+            color: #52657d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 28px;
+            color: #a9b7c8;
+        }
+
+        .empty-state h6 {
+            color: #43546a;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .empty-state p {
+            font-size: 12px;
+            margin: 4px 0 0;
+        }
+
+        .required-star { color: #d04444; }
+
+        .provision-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px;
+            margin-bottom: 10px;
+            transition: .15s;
+        }
+
+        .provision-card:hover {
+            border-color: #b8cce5;
+            background: #fbfdff;
+        }
+
+        .provision-card.selected {
+            border-color: var(--primary);
+            background: #f4f8ff;
+        }
+        
+        #provisionsPagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding-left: 0;
+}
+
+#provisionsPagination .page-link {
+    min-width: 34px;
+    height: 32px;
+    padding: 6px 10px;
+    border-radius: 7px !important;
+    text-align: center;
+    cursor: pointer;
+}
+
+#provisionsPagination .page-item.active .page-link {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+#provisionsPagination .page-item.disabled .page-link {
+    pointer-events: none;
+}
+        .provision-heading { font-size: 13px; font-weight: 700; }
+        .provision-meta { color: var(--muted); font-size: 11px; margin-top: 4px; }
+        .provision-meaning { color: #526176; font-size: 12px; margin-top: 9px; }
+
+        .fir-detail {
+            background: #f8fafd;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px;
+            height: 100%;
+        }
+
+        .fir-detail-label {
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: .4px;
+        }
+
+        .fir-detail-value {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 7px;
+            top: 5px;
+            bottom: 5px;
+            width: 2px;
+            background: #e5ebf3;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 0 20px 12px;
+        }
+
+        .timeline-item:last-child { padding-bottom: 0; }
+
+        .timeline-dot {
+            position: absolute;
+            left: -23px;
+            top: 3px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #7da5d2;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 2px #dce7f3;
+        }
+
+        .timeline-title {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .timeline-meta {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .chart-placeholder {
+            min-height: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px dashed #cbd6e3;
+            background: #fafcff;
+            border-radius: 11px;
+            padding: 22px;
+            color: var(--muted);
+        }
+
+        .chart-placeholder i {
+            font-size: 30px;
+            color: #91a8c2;
+            margin-bottom: 10px;
+        }
+
+        .chart-placeholder strong {
+            color: #43546a;
+            font-size: 13px;
+        }
+
+        .chart-placeholder span {
+            font-size: 11px;
+            margin-top: 5px;
+            max-width: 430px;
+        }
+
+        .queue-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px;
+            margin-bottom: 9px;
+        }
+
+        .queue-item:last-child { margin-bottom: 0; }
+
+        .comparison-table th:first-child { min-width: 145px; }
+
+        .small-muted {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .pagination {
+            gap: 5px;
+            margin-bottom: 0;
+        }
+
+        .pagination .page-link {
+            border-radius: 7px;
+            border-color: #dfe6ef;
+            color: var(--primary);
+            font-size: 11px;
+            min-width: 34px;
+            text-align: center;
+        }
+
+        .pagination .page-item.active .page-link {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #aab4c1;
+        }
+
+        .hidden-section { display: none !important; }
+
+        .history-status {
+            font-size: 10px;
+            font-weight: 750;
+            padding: 5px 9px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .history-status.accepted {
+            background: #e3f6eb;
+            color: #187347;
+        }
+
+        .history-status.rejected {
+            background: #fde9e8;
+            color: #b53d37;
+        }
+
+        /* Approval interface additions */
+
+        .approval-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .approval-tab {
+            border: 1px solid #dfe6ef;
+            background: #fff;
+            color: #526176;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .approval-tab.active {
+            color: #fff;
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .approval-card {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 15px;
+            margin-bottom: 11px;
+            background: #fff;
+        }
+
+        .approval-card:last-child { margin-bottom: 0; }
+
+        .approval-card-title {
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .approval-card-meta {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .approval-card-description {
+            color: #526176;
+            font-size: 12px;
+            margin-top: 11px;
+        }
+
+        .approval-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 13px;
+        }
+
+        .review-detail-box {
+            background: #f8fafd;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            font-size: 11px;
+        }
+
+        .sankey-container {
+            min-height: 330px;
+            width: 100%;
+            position: relative;
+        }
+
+        #legalApprovalSankey {
+            min-height: 330px;
+            width: 100%;
+            border: 0;
+            background: #fff;
+            padding: 0;
+        }
+
+        #legalApprovalSankey .empty-state {
+            width: 100%;
+        }
+
+        .history-row:hover { background: #f8fafd; }
+
+        .section-tab-content { display: none; }
+        .section-tab-content.active { display: block; }
+
+        @media (max-width: 1199px) {
+            .main-content { padding-left: 22px; padding-right: 22px; }
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { width: 70px; padding: 18px 9px; }
+            .brand { justify-content: center; padding: 4px 0 20px; }
+            .brand-text, .nav-label, .side-link span { display: none; }
+            .side-link { justify-content: center; padding: 12px 8px; }
+            .side-link i { font-size: 19px; }
+            .main-content { margin-left: 70px; padding: 22px 17px; }
+        }
+
+        @media (max-width: 576px) {
+            .main-content { padding: 17px 12px; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+            .page-title { font-size: 20px; }
+            .user-pill { padding: 6px; }
+            .user-details { display: none; }
+            .panel-body { padding: 15px; }
+            .panel-header { padding: 14px; }
+            .approval-card-actions .btn { flex: 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+<script src="/assets/js/app.js"></script>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div class="brand-text">
+            <div class="brand-name">POLICE CASE SYSTEM</div>
+            <div class="brand-sub">Investigation Intelligence</div>
+        </div>
+    </div>
+
+    <div class="nav-label">Main Menu</div>
+
+    <a class="side-link" href="/pages/dashboard.html">
+        <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+    </a>
+
+    <a class="side-link" href="/pages/fir_management.html">
+        <i class="bi bi-file-earmark-text"></i><span>FIR Management</span>
+    </a>
+
+    <a class="side-link" href="/pages/case_linking.html">
+        <i class="bi bi-diagram-3"></i><span>Case Linking</span>
+    </a>
+
+    <a class="side-link" href="/pages/graph_analysis.html">
+        <i class="bi bi-share"></i><span>Graph Analysis</span>
+    </a>
+
+    <div class="nav-label mt-3">Investigation</div>
+
+    <a class="side-link" href="/pages/person_management.html">
+        <i class="bi bi-people"></i><span>Person Management</span>
+    </a>
+
+    <a class="side-link" href="/pages/evidence_management.html">
+        <i class="bi bi-fingerprint"></i><span>Evidence Management</span>
+    </a>
+
+    <a class="side-link" href="/pages/coordination.html">
+        <i class="bi bi-list-check"></i><span>Task Coordination</span>
+    </a>
+
+    <a class="side-link active" href="/pages/legal_management.html">
+        <i class="bi bi-bank"></i><span>Legal Provisions</span>
+    </a>
+</aside>
+
+<main class="main-content">
+
+    <!-- PAGE HEADER -->
+    <header class="topbar">
+        <div>
+            <h1 class="page-title">Legal Intelligence Center</h1>
+            <div class="page-subtitle">
+                Manage legal provisions linked with FIR records and coordinate authorized reviews.
+            </div>
+        </div>
+
+        <div class="user-pill">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <div class="user-details">
+                <div class="user-name" id="userName">Loading user...</div>
+                <div class="user-role" id="userRole">User</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- LEGAL OVERVIEW -->
+    <div class="section-heading mt-0">
+        <div>
+            <h5>Legal Overview</h5>
+            <p>Summary of available provisions and FIR-linked legal sections.</p>
+        </div>
+        <span class="small-muted" id="overviewScopeLabel">Your accessible records</span>
+    </div>
+
+    <section class="row g-3 mb-4" id="legalOverviewCards">
+
+        <div class="col-6 col-xl-3">
+            <button type="button" class="stat-card" data-status-filter="AVAILABLE">
+                <div class="stat-top">
+                    <div class="stat-label">Available Provisions</div>
+                    <div class="stat-icon icon-blue"><i class="bi bi-journals"></i></div>
+                </div>
+                <div class="stat-value" id="statAvailableProvisions">0</div>
+                <div class="stat-label">All active database provisions</div>
+            </button>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <button type="button" class="stat-card" data-status-filter="ALL">
+                <div class="stat-top">
+                    <div class="stat-label">FIR Sections</div>
+                    <div class="stat-icon icon-green"><i class="bi bi-file-earmark-check"></i></div>
+                </div>
+                <div class="stat-value" id="statFirSections">0</div>
+                <div class="stat-label">Linked sections for selected FIR</div>
+            </button>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <button type="button" class="stat-card" data-status-filter="PROPOSED">
+                <div class="stat-top">
+                    <div class="stat-label">Pending Review</div>
+                    <div class="stat-icon icon-orange"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+                <div class="stat-value" id="statPending">0</div>
+                <div class="stat-label">Sections awaiting review</div>
+            </button>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <button type="button" class="stat-card" data-status-filter="ACCEPTED">
+                <div class="stat-top">
+                    <div class="stat-label">Accepted</div>
+                    <div class="stat-icon icon-green"><i class="bi bi-check-circle"></i></div>
+                </div>
+                <div class="stat-value" id="statAccepted">0</div>
+                <div class="stat-label">Reviewed and accepted</div>
+            </button>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <button type="button" class="stat-card" data-status-filter="REJECTED">
+                <div class="stat-top">
+                    <div class="stat-label">Rejected</div>
+                    <div class="stat-icon icon-red"><i class="bi bi-x-circle"></i></div>
+                </div>
+                <div class="stat-value" id="statRejected">0</div>
+                <div class="stat-label">Reviewed and rejected</div>
+            </button>
+        </div>
+
+        <div class="col-6 col-xl-3" data-role-visible="INVESTIGATOR">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">My Assigned FIRs</div>
+                    <div class="stat-icon icon-purple"><i class="bi bi-person-badge"></i></div>
+                </div>
+                <div class="stat-value" id="statInvestigatorFirs">0</div>
+                <div class="stat-label">FIRs assigned to you</div>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3" data-role-visible="INVESTIGATOR">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">My Linked Sections</div>
+                    <div class="stat-icon icon-blue"><i class="bi bi-journal-check"></i></div>
+                </div>
+                <div class="stat-value" id="statInvestigatorSections">0</div>
+                <div class="stat-label">Sections linked to your FIRs</div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FIR SELECTOR -->
+    <section class="panel" id="firWorkspace">
+
+        <div class="panel-header">
+            <div>
+                <h5 class="panel-title">
+                    <i class="bi bi-search me-2 text-primary"></i>Select FIR
+                </h5>
+                <div class="panel-subtitle">
+                    Select an FIR to load its related Acts and legal provisions.
+                </div>
+            </div>
+
+            <button class="btn btn-outline-secondary btn-sm" id="btnRefresh" type="button">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh FIRs
+            </button>
+        </div>
+
+        <div class="panel-body">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-lg-6">
+                    <label class="form-label" for="firSelect">
+                        Select Registered FIR <span class="required-star">*</span>
+                    </label>
+
+                    <select class="form-select" id="firSelect">
+                        <option value="">Loading FIR records...</option>
+                    </select>
+
+                    <div class="form-text">
+                        Investigators can access only FIRs assigned to them.
+                        Other authorized roles follow their assigned access scope.
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="info-box" id="firInformation">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Select an FIR to view its case details and related legal provisions.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row g-2 mt-3" id="firDetailSummary">
+
+                <div class="col-6 col-lg-3">
+                    <div class="fir-detail">
+                        <div class="fir-detail-label">FIR Number</div>
+                        <div class="fir-detail-value" id="workspaceFirNumber">—</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="fir-detail">
+                        <div class="fir-detail-label">Crime Type</div>
+                        <div class="fir-detail-value" id="workspaceCrimeType">—</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="fir-detail">
+                        <div class="fir-detail-label">Police Station</div>
+                        <div class="fir-detail-value" id="workspaceStation">—</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="fir-detail">
+                        <div class="fir-detail-label">Investigating Officer</div>
+                        <div class="fir-detail-value" id="workspaceInvestigator">—</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- LEGAL SECTION MANAGEMENT -->
+    <div class="section-heading">
+        <div>
+            <h5>Legal Section Management</h5>
+            <p>Select a provision related to the selected FIR and add it to the case.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-xl-5"
+             data-role-visible="ADMIN,CHIEF_OFFICER,STATION_OFFICER,INVESTIGATOR">
+
+            <section class="panel h-100" id="legalSectionManagementPanel">
+
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="bi bi-plus-circle me-2 text-primary"></i>Add Legal Section
+                        </h5>
+                        <div class="panel-subtitle">
+                            Add a registered legal provision to the selected FIR.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+
+                    <form id="legalSectionForm">
+
+                        <div class="mb-3">
+                            <label class="form-label" for="provisionSearch">Search Legal Provision</label>
+                            <input type="text" class="form-control" id="provisionSearch"
+                                placeholder="Search Act, section number, title or keyword...">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="actFilter">Related Act</label>
+                            <select class="form-select" id="actFilter">
+                                <option value="">All Related Acts</option>
+                            </select>
+                            <div class="form-text">
+                                Acts related to the selected FIR's crime type will be shown.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="provisionSelect">
+                                Selected Legal Provision <span class="required-star">*</span>
+                            </label>
+                            <select class="form-select" id="provisionSelect" required>
+                                <option value="">Select a provision from the list</option>
+                            </select>
+                        </div>
+
+                        <div id="selectedProvisionInfo" class="info-box mb-3">
+                            Select a legal provision from the list to preview its details.
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="sectionRemarks">Remarks (optional)</label>
+                            <textarea class="form-control" id="sectionRemarks"
+                                placeholder="Enter reason or investigation remarks..."></textarea>
+                        </div>
+
+                        <button class="btn btn-primary w-100" type="submit" id="btnAddSection">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Add Section to FIR
+                        </button>
+
+                        <div class="form-text mt-2">
+                            Sections proposed by officers are subject to authorized review.
+                            Admin additions are directly accepted according to backend rules.
+                        </div>
+
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="fw-bold" style="font-size:13px;">Manual Legal Section Entry</div>
+                        <span class="badge text-bg-light">Fallback</span>
+                    </div>
+
+                    <p class="small-muted mb-3">
+                        Manual entry is available for provisions not present in the registered database.
+                    </p>
+
+                    <button type="button" class="btn btn-outline-primary btn-sm w-100" id="btnOpenManualSection">
+                        <i class="bi bi-pencil-square me-1"></i>
+                        Open Manual Section Entry
+                    </button>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- RELATED PROVISIONS -->
+        <div class="col-xl-7">
+
+            <section class="panel h-100" id="recommendationPanel">
+
+                <div class="panel-header">
+                    <div>
+                        <h5 class="panel-title">
+                            <i class="bi bi-journals me-2 text-primary"></i>
+                            Related Acts & Legal Provisions
+                        </h5>
+                        <div class="panel-subtitle">
+                            Provisions mapped to the selected FIR crime type.
+                        </div>
+                    </div>
+
+                    <span class="badge text-bg-light" id="availableCount">0 provisions</span>
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div class="small-muted" id="recommendationCount">
+                            Select an FIR to load related provisions.
+                        </div>
+                        <div class="small-muted">10 provisions per page</div>
+                    </div>
+
+                    <div id="recommendationsContainer" class="mb-3">
+                        <div class="empty-state">
+                            <i class="bi bi-lightbulb"></i>
+                            <h6>Select an FIR first</h6>
+                            <p>Related Acts and mapped legal provisions will appear here.</p>
+                        </div>
+                    </div>
+
+                    <div id="provisionsContainer">
+                        <div class="empty-state">
+                            <i class="bi bi-journal-text"></i>
+                            <h6>No provisions loaded</h6>
+                            <p>Select an FIR to view its related legal provisions.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+                        <div class="small-muted" id="provisionsPageInfo">Showing 0–0 of 0 provisions</div>
+                       <nav aria-label="Legal provisions pagination">
+        <ul class="pagination pagination-sm" id="provisionsPagination"></ul>
+    </nav>
+                    </div>
+
+                    <div class="info-box mt-3">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Recommendations are based on existing database mappings.
+                        They are suggestions only and do not automatically approve
+                        or determine the legal applicability of a provision.
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- LINKED LEGAL SECTIONS -->
+    <div class="section-heading">
+        <div>
+            <h5>Linked Legal Sections</h5>
+            <p>All stored legal-section records within your authorized access scope.</p>
+        </div>
+        <span class="badge text-bg-light" id="linkedCount">0 Sections</span>
+    </div>
+
+    <section class="panel" id="linkedSectionsPanel">
+
+        <div class="panel-header flex-wrap">
+            <div>
+                <h5 class="panel-title">
+                    <i class="bi bi-card-checklist me-2 text-primary"></i>
+                    FIR Legal Sections
+                </h5>
+                <div class="panel-subtitle">
+                    FIR-linked records, proposal status, officer details and review history.
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <select class="form-select form-select-sm" id="linkedStatusFilter" style="width:145px;">
+                    <option value="ALL">All Statuses</option>
+                    <option value="PROPOSED">Pending</option>
+                    <option value="ACCEPTED">Accepted</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="btnClearLegalFilters">
+                    Clear Filters
+                </button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>FIR Number</th>
+                        <th>Act / Section</th>
+                        <th>Provision Details</th>
+                        <th>Proposed By</th>
+                        <th>Status</th>
+                        <th>Review Details</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="legalSectionsTable">
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="bi bi-file-earmark-text"></i>
+                                <h6>No legal-section records loaded</h6>
+                                <p>Accessible FIR-linked records will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- LEGAL SECTION COMPARISON -->
+    <div class="section-heading">
+        <div>
+            <h5>Legal Section Comparison</h5>
+            <p>Compare registered legal provisions side by side.</p>
+        </div>
+        <span class="badge text-bg-light">Reference Tool</span>
+    </div>
+
+    <section class="panel" id="legalComparisonPanel">
+
+        <div class="panel-header">
+            <div>
+                <h5 class="panel-title">
+                    <i class="bi bi-layout-split me-2 text-primary"></i>
+                    Compare Provisions
+                </h5>
+                <div class="panel-subtitle">
+                    Compare Act, section number, title, description and mapped crime types.
+                </div>
+            </div>
+
+            <button class="btn btn-outline-primary btn-sm" type="button" id="btnCompareSections">
+                Compare Selected
+            </button>
+        </div>
+
+        <div class="panel-body">
+
+            <label class="form-label" for="comparisonSectionSelect">Select Legal Sections</label>
+
+            <select class="form-select" id="comparisonSectionSelect" multiple size="4">
+                <option disabled>Available provisions will load here</option>
+            </select>
+
+            <div class="form-text">
+                Use Ctrl or Command to select multiple provisions.
+            </div>
+
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered comparison-table" id="comparisonResultTable">
+                    <thead>
+                        <tr>
+                            <th>Comparison Field</th>
+                            <th>Provision 1</th>
+                            <th>Provision 2</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonResultBody">
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">
+                                Select provisions and choose Compare Selected.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- APPROVAL CENTER -->
+    <section id="pendingApprovalSection"
+        data-role-visible="ADMIN,CHIEF_OFFICER,STATION_OFFICER"
+        class="hidden-section">
+
+        <div class="section-heading">
+            <div>
+                <h5>Legal Approval Center</h5>
+                <p>Review pending proposals and inspect completed approval decisions.</p>
+            </div>
+            <span class="badge text-bg-warning" id="pendingApprovalsCount">0 Pending</span>
+        </div>
+
+        <section class="panel" id="pendingApprovalsCard">
+
+            <div class="panel-body">
+
+                <div class="approval-tabs" role="tablist" aria-label="Legal approval tabs">
+
+                    <button type="button" class="approval-tab active"
+                        id="btnPendingApprovalTab" data-approval-tab="pending">
+                        <i class="bi bi-hourglass-split me-1"></i>
+                        Pending Approvals
+                    </button>
+
+                    <button type="button" class="approval-tab"
+                        id="btnApprovalHistoryTab" data-approval-tab="history">
+                        <i class="bi bi-journal-check me-1"></i>
+                        Approval History
+                    </button>
+
+                </div>
+
+                <div class="section-tab-content active" id="approvalPendingContent">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <h5 class="panel-title">Pending Legal Proposals</h5>
+                            <div class="panel-subtitle">
+                                Review proposals within your authorized FIR access scope.
+                            </div>
+                        </div>
+
+                        <button class="btn btn-outline-secondary btn-sm"
+                            type="button" id="btnRefreshPending">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                        </button>
+                    </div>
+
+                    <div id="pendingApprovalsContainer">
+                        <div class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <h6>No pending approvals loaded</h6>
+                            <p>Pending proposals will appear here.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="section-tab-content" id="approvalHistoryContent">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <h5 class="panel-title">Approval History</h5>
+                            <div class="panel-subtitle">
+                                Completed decisions with reviewer details and remarks.
+                            </div>
+                        </div>
+
+                        <select class="form-select form-select-sm"
+                            id="reviewedStatusFilter" style="width:150px;">
+                            <option value="ALL">All Decisions</option>
+                            <option value="ACCEPTED">Accepted</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>FIR Number</th>
+                                    <th>Act / Section</th>
+                                    <th>Proposed By</th>
+                                    <th>Decision</th>
+                                    <th>Reviewed By</th>
+                                    <th>Review Remarks</th>
+                                    <th>Reviewed At</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="reviewedLegalSectionsTable">
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="empty-state">
+                                            <i class="bi bi-journal-check"></i>
+                                            <h6>No review history loaded</h6>
+                                            <p>Accepted and rejected records will appear here.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="small-muted mt-2" id="reviewedSectionsCount">0 Records</div>
+
+                </div>
+
+            </div>
+        </section>
+    </section>
+
+    <!-- APPROVAL WORKLOAD QUEUE -->
+    <section id="approvalWorkloadSection"
+        data-role-visible="ADMIN,CHIEF_OFFICER,STATION_OFFICER">
+
+        <div class="section-heading">
+            <div>
+                <h5>Approval Workload Queue</h5>
+                <p>Organize pending proposals by age and review priority.</p>
+            </div>
+        </div>
+
+        <section class="panel" id="approvalWorkloadPanel">
+
+            <div class="panel-header">
+                <div>
+                    <h5 class="panel-title">
+                        <i class="bi bi-list-task me-2 text-primary"></i>
+                        Review Queue
+                    </h5>
+                    <div class="panel-subtitle">
+                        Oldest pending proposals can be reviewed first.
+                    </div>
+                </div>
+
+                <select class="form-select form-select-sm" id="approvalQueueSort" style="width:175px;">
+                    <option value="OLDEST">Oldest Pending First</option>
+                    <option value="NEWEST">Newest First</option>
+                    <option value="LONGEST">Longest Pending</option>
+                </select>
+            </div>
+
+            <div class="panel-body">
+                <div id="approvalQueueContainer">
+                    <div class="empty-state">
+                        <i class="bi bi-list-check"></i>
+                        <h6>Approval queue not loaded</h6>
+                        <p>Pending review records will appear here.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <!-- REVIEW HISTORY TABLE -->
+    <section id="reviewedLegalSectionsSection"
+        data-role-visible="ADMIN,CHIEF_OFFICER,STATION_OFFICER"
+        class="hidden-section">
+
+        <div class="section-heading">
+            <div>
+                <h5>Approved / Rejected Legal Sections</h5>
+                <p>Historical review decisions recorded by authorized officers.</p>
+            </div>
+        </div>
+
+        <section class="panel" id="reviewedLegalSectionsPanel">
+            <div class="panel-body">
+                <div class="small-muted">
+                    Review history is available in the Approval History tab above.
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <!-- RECENT LEGAL ACTIVITY -->
+    <div class="section-heading">
+        <div>
+            <h5>Legal Activity History</h5>
+            <p>Historical legal-section actions from the beginning of the available record history.</p>
+        </div>
+    </div>
+
+    <section class="panel" id="legalActivityPanel">
+
+        <div class="panel-header">
+            <div>
+                <h5 class="panel-title">
+                    <i class="bi bi-clock-history me-2 text-primary"></i>
+                    Legal Activity Timeline
+                </h5>
+                <div class="panel-subtitle">
+                    Track proposals, review decisions, officer details and recorded remarks.
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-body">
+            <div id="legalActivityTimeline" class="timeline">
+                <div class="empty-state">
+                    <i class="bi bi-clock-history"></i>
+                    <h6>No activity loaded</h6>
+                    <p>Historical legal-section activity will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEGAL APPROVAL JOURNEY -->
+    <div class="section-heading">
+        <div>
+            <h5>Legal Approval Journey</h5>
+            <p>Visualize actual legal-section records through the review process.</p>
+        </div>
+        <span class="badge text-bg-light">Sankey Diagram</span>
+    </div>
+
+    <section class="panel" id="legalApprovalJourneyPanel">
+        <div class="panel-header">
+            <div>
+                <h5 class="panel-title">
+                    <i class="bi bi-diagram-3 me-2 text-primary"></i>
+                    Legal Approval Flow
+                </h5>
+                <div class="panel-subtitle">
+                    Actual proposal and decision counts from accessible FIR records.
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-body">
+            <div class="sankey-container">
+                <div class="chart-placeholder" id="legalApprovalSankey">
+                    <div class="empty-state">
+                        <i class="bi bi-diagram-3"></i>
+                        <h6>Legal Approval Journey</h6>
+                        <p>The actual approval workflow diagram will load from database records.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEGAL NOTICE -->
+    <div class="info-box mt-3">
+        <i class="bi bi-shield-check me-2"></i>
+        <strong>Legal Notice:</strong>
+        This module supports legal-section record management and review.
+        Recommendations and workflow indicators do not determine legal applicability,
+        guilt or intent. Final legal interpretation must be verified by an authorized officer.
+    </div>
+
+</main>
+
+<!-- REVIEW MODAL -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true"
+    data-role-visible="ADMIN,CHIEF_OFFICER,STATION_OFFICER">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold">Review Legal Section</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="info-box mb-3" id="reviewSectionInfo">
+                    Review selected legal section.
+                </div>
+
+                <input type="hidden" id="reviewLinkId">
+
+                <label class="form-label" for="reviewRemarks">Review Remarks</label>
+
+                <textarea class="form-control" id="reviewRemarks"
+                    placeholder="Enter review remarks..."></textarea>
+
+                <div class="form-text">
+                    Record the reason for accepting or rejecting the proposed section.
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-danger" id="btnReject">
+                    <i class="bi bi-x-circle me-1"></i> Reject
+                </button>
+
+                <button type="button" class="btn btn-success" id="btnAccept">
+                    <i class="bi bi-check-circle me-1"></i> Accept
+                </button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MANUAL SECTION ENTRY MODAL -->
+<div class="modal fade" id="manualSectionModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold">Manual Legal Section Entry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="info-box mb-3">
+                    Use manual entry when a required legal provision is not available
+                    in the registered database.
+                </div>
+
+                <div id="manualSectionFormContainer">
+                    <p class="small-muted mb-0">
+                        Manual provision creation is not connected to the current backend API.
+                        Use registered legal provisions until a validated creation endpoint is available.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="position-fixed top-0 end-0 p-3" style="z-index:2000;">
+    <div id="appToast" class="toast align-items-center text-bg-dark border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">Message</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/js/legal.js"></script>
+
+</body>
+</html>

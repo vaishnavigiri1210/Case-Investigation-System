@@ -1,0 +1,69 @@
+{
+  "dataset_version": "SYNTHETIC_DATASET_V1",
+  "database_name": "case-system",
+  "seed": 20261121,
+  "fir_count": 800,
+  "pair_count": 2000,
+  "fir_cohorts": {
+    "STRONG": 160,
+    "PARTIAL": 240,
+    "NON_MATCH": 400
+  },
+  "pair_labels": {
+    "STRONG": 400,
+    "PARTIAL": 600,
+    "NON_MATCH": 1000
+  },
+  "station_fir_counts": {
+    "PUNE001": 134,
+    "PUNE002": 134,
+    "PUNE003": 133,
+    "PUNE004": 133,
+    "PUNE005": 133,
+    "PUNE006": 133
+  },
+  "station_cohort_counts": {
+    "STRONG": {
+      "PUNE006": 26,
+      "PUNE004": 27,
+      "PUNE001": 27,
+      "PUNE002": 27,
+      "PUNE003": 27,
+      "PUNE005": 26
+    },
+    "PARTIAL": {
+      "PUNE003": 40,
+      "PUNE004": 40,
+      "PUNE001": 40,
+      "PUNE005": 40,
+      "PUNE006": 40,
+      "PUNE002": 40
+    },
+    "NON_MATCH": {
+      "PUNE002": 67,
+      "PUNE004": 66,
+      "PUNE005": 67,
+      "PUNE006": 67,
+      "PUNE003": 66,
+      "PUNE001": 67
+    }
+  },
+  "scenario_groups": {
+    "STRONG": 20,
+    "PARTIAL": 30,
+    "NON_MATCH": 50,
+    "total": 100
+  },
+  "special_coverage": {
+    "same_vehicle_firs": 30,
+    "shared_evidence_firs": 20,
+    "missing_attribute_firs": 120,
+    "conflicting_attribute_firs": 64,
+    "duplicate_looking_name_firs": 40
+  },
+  "coordination_requests": 50,
+  "synthetic_evidence_directory": "backend/uploads/evidence/synthetic_dataset_v1",
+  "ground_truth_location": "ai_ml/dataset/ground_truth_pairs.csv",
+  "fir_scenario_manifest_location": "ai_ml/dataset/fir_scenario_manifest.csv",
+  "notice": "All records are fictional academic synthetic data; not real police records or evidence."
+}

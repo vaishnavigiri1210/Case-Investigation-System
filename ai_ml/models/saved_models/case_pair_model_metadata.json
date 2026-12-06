@@ -1,0 +1,140 @@
+{
+  "model_name": "Random Forest",
+  "model_version": "synthetic-case-link-v1.0",
+  "trained_at_utc": "2026-11-21T07:51:31.797111+00:00",
+  "dataset_size": 2000,
+  "train_records": 1500,
+  "test_records": 500,
+  "class_distribution": {
+    "STRONG": 400,
+    "PARTIAL": 600,
+    "NON_MATCH": 1000
+  },
+  "selected_model_metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "false_positive_rate": 0.0,
+    "confusion_matrix": {
+      "true_negative": 240,
+      "false_positive": 0,
+      "false_negative": 0,
+      "true_positive": 260
+    },
+    "multiclass_accuracy": 1.0,
+    "multiclass_macro_f1": 1.0,
+    "multiclass_confusion_matrix": [
+      [
+        100,
+        0,
+        0
+      ],
+      [
+        0,
+        160,
+        0
+      ],
+      [
+        0,
+        0,
+        240
+      ]
+    ]
+  },
+  "model_comparison": {
+    "Logistic Regression": {
+      "accuracy": 0.998,
+      "precision": 0.9961685823754789,
+      "recall": 1.0,
+      "f1_score": 0.9980806142034548,
+      "roc_auc": 1.0,
+      "false_positive_rate": 0.004166666666666667,
+      "confusion_matrix": {
+        "true_negative": 239,
+        "false_positive": 1,
+        "false_negative": 0,
+        "true_positive": 260
+      },
+      "multiclass_accuracy": 0.998,
+      "multiclass_macro_f1": 0.9982656841767529,
+      "multiclass_confusion_matrix": [
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          160,
+          0
+        ],
+        [
+          0,
+          1,
+          239
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "false_positive_rate": 0.0,
+      "confusion_matrix": {
+        "true_negative": 240,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_positive": 260
+      },
+      "multiclass_accuracy": 1.0,
+      "multiclass_macro_f1": 1.0,
+      "multiclass_confusion_matrix": [
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          160,
+          0
+        ],
+        [
+          0,
+          0,
+          240
+        ]
+      ]
+    }
+  },
+  "feature_names": [
+    "identity_match",
+    "identity_conflict",
+    "identity_missing",
+    "vehicle_entity_match",
+    "vehicle_registration_match",
+    "vehicle_color_conflict",
+    "evidence_hash_match",
+    "modus_operandi_similarity",
+    "category_match",
+    "location_similarity",
+    "name_similarity",
+    "age_conflict",
+    "time_similarity",
+    "missing_attribute_count"
+  ],
+  "positive_class_definition": "STRONG or PARTIAL means a candidate link; NON_MATCH means no link recommendation.",
+  "ml_score_definition": "P(STRONG) + P(PARTIAL); not a probability of guilt or proof of a relationship.",
+  "final_review_score_formula": "0.60 * math_score + 0.40 * ml_link_probability; a ranking aid only.",
+  "split_strategy": "Scenario-group holdout; all pairs from one scenario_id stay in one split.",
+  "limitations": [
+    "All records are fictional academic synthetic data.",
+    "Metrics are held-out synthetic scenario results, not real-world police performance.",
+    "A predicted link is an investigative lead only and requires authorized human review.",
+    "Ground-truth labels are stored separately from case_links.review_status."
+  ]
+}

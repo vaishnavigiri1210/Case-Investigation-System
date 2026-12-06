@@ -1,0 +1,49 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs and OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Uploads and evidence
+/uploads/
+backend/uploads/
+!backend/uploads/.gitkeep
+
+# Database dumps
+database_final.sql
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups and credentials
+*.bak
+*.pem
+*.key
+
+# Model artifacts
+*.joblib
+
+# Generated datasets and reports
+ai_ml/dataset/*.csv
+ai_ml/evaluation/reports/

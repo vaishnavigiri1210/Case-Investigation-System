@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure FIR Document Access</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            text-align: center;
+        }
+
+        .icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 18px;
+            display: grid;
+            place-items: center;
+            background: #e8f0ff;
+            color: #2456a6;
+            border-radius: 50%;
+            font-size: 27px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 23px;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 8px;
+            background: #f1f5f9;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #b42318;
+            background: #fef3f2;
+        }
+
+        .success {
+            color: #067647;
+            background: #ecfdf3;
+        }
+
+        .button {
+            display: none;
+            width: 100%;
+            margin-top: 18px;
+            padding: 13px;
+            border: 0;
+            border-radius: 8px;
+            background: #1d4ed8;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: #1e40af;
+        }
+
+        .note {
+            margin-top: 22px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="icon">⌕</div>
+
+        <h1>Secure FIR Document Access</h1>
+
+        <p>
+            This QR code identifies a protected FIR document.
+            Sign in with an authorized account to access it.
+        </p>
+
+        <div id="status" class="status">
+            Checking document access...
+        </div>
+
+        <button id="openPdfButton" class="button" type="button">
+            Open FIR PDF
+        </button>
+
+        <p class="note">
+            Access is subject to the user's assigned police-station permissions.
+            This academic prototype does not provide public FIR access.
+        </p>
+
+    </main>
+
+    <script>
+        "use strict";
+
+        const statusBox = document.getElementById("status");
+        const openButton = document.getElementById("openPdfButton");
+
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+
+        function showStatus(message, type = "") {
+            statusBox.textContent = message;
+            statusBox.className = "status " + type;
+        }
+
+        function loginRedirect() {
+            const currentPath =
+                window.location.pathname + window.location.search;
+
+            window.location.replace(
+                "/?next=" + encodeURIComponent(currentPath)
+            );
+        }
+
+        async function loadDocument() {
+            if (!token || token.length < 30) {
+                showStatus(
+                    "Invalid QR code. Please scan a valid FIR document QR.",
+                    "error"
+                );
+                return;
+            }
+
+            const accessToken =
+                sessionStorage.getItem("access_token");
+
+            if (!accessToken) {
+                loginRedirect();
+                return;
+            }
+
+            showStatus("Verifying your account and document access...");
+
+            try {
+                const response = await fetch(
+                    "/api/fir-documents/qr/" +
+                    encodeURIComponent(token) +
+                    "/pdf",
+                    {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + accessToken
+                        },
+                        cache: "no-store"
+                    }
+                );
+
+                if (response.status === 401) {
+                    sessionStorage.removeItem("access_token");
+                    sessionStorage.removeItem("token_type");
+                    sessionStorage.removeItem("current_user");
+
+                    loginRedirect();
+                    return;
+                }
+
+                if (response.status === 403 || response.status === 404) {
+                    showStatus(
+                        "You do not have permission to access this FIR, or the QR code is invalid or revoked.",
+                        "error"
+                    );
+                    return;
+                }
+
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+
+                    showStatus(
+                        data.detail || "Unable to retrieve the FIR document.",
+                        "error"
+                    );
+                    return;
+                }
+
+                const blob = await response.blob();
+
+                if (blob.type !== "application/pdf") {
+                    showStatus(
+                        "The server did not return a valid PDF document.",
+                        "error"
+                    );
+                    return;
+                }
+
+                const pdfUrl = URL.createObjectURL(blob);
+
+                showStatus(
+                    "Document verified. You can now open the FIR PDF.",
+                    "success"
+                );
+
+                openButton.style.display = "block";
+
+                openButton.onclick = () => {
+                    window.open(pdfUrl, "_blank", "noopener");
+                };
+
+                // Open automatically after successful verification.
+                window.location.href = pdfUrl;
+
+            } catch (error) {
+                console.error("FIR QR access error:", error);
+
+                showStatus(
+                    "Unable to connect to the server. Please try again.",
+                    "error"
+                );
+            }
+        }
+
+        loadDocument();
+    </script>
+
+</body>
+</html>

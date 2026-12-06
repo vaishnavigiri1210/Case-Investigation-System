@@ -1,0 +1,557 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigation Task Allocation | Police Case System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+    <link rel="stylesheet" href="/assets/css/optimization_allocation.css">
+</head>
+
+<body>
+<div class="app-shell">
+<main class="main-content">
+<div class="oa-page">
+
+    <!-- PAGE HEADER -->
+    <section class="oa-hero">
+        <div>
+            <h2><i class="bi bi-diagram-3-fill me-2"></i>Investigation Task Allocation</h2>
+            <p>
+                Manage investigation tasks and automatically assign them
+                to eligible investigators according to station, skill,
+                availability and workload.
+            </p>
+        </div>
+        <div class="oa-hero-icon">
+            <i class="bi bi-cpu"></i>
+        </div>
+    </section>
+
+    <!-- TOOLBAR -->
+    <div class="oa-toolbar">
+        <button type="button" class="btn btn-outline-secondary" id="refreshBtn">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+
+        <button type="button" class="btn oa-primary" id="runAnalysisBtn" hidden>
+            <i class="bi bi-lightning-charge-fill me-1"></i>
+            Run Automatic Allocation
+        </button>
+    </div>
+
+    <div id="alertArea" class="mb-3" aria-live="polite"></div>
+
+    <!-- KPI CARDS -->
+    <section class="row g-3 mb-4">
+
+        <!-- Active Assigned Tasks: All roles -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="oa-kpi">
+                <div class="oa-kpi-top">
+                    <div class="oa-kpi-label">TOTAL TASKS</div>
+                    <div class="oa-kpi-icon oa-green">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                </div>
+                <div class="oa-kpi-value" id="activeAssignedTasks">—</div>
+                <div class="oa-kpi-note">
+                    Tasks currently assigned and not completed
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Investigators: Admin only -->
+        <div class="col-12 col-sm-6 col-xl-4" data-admin-only hidden>
+            <div class="oa-kpi">
+                <div class="oa-kpi-top">
+                    <div class="oa-kpi-label">Active Investigators</div>
+                    <div class="oa-kpi-icon oa-blue">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+                <div class="oa-kpi-value" id="totalInvestigators">—</div>
+                <div class="oa-kpi-note">
+                    Investigators across all stations
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- CHIEF OFFICER: CREATE TASK -->
+    <section class="oa-card mb-4"
+             id="taskCreationSection"
+             data-chief-only
+             hidden>
+
+        <div class="oa-heading">
+            <div>
+                <h3><i class="bi bi-plus-square"></i>Create Investigation Task</h3>
+                <p>
+                    Create a task for your police station. The system automatically
+                    checks investigator eligibility.
+                </p>
+            </div>
+            <span class="oa-badge">Chief Officer access</span>
+        </div>
+
+        <form id="taskCreationForm">
+
+            <div class="oa-form-shell">
+
+                <div class="oa-form-section-title">
+                    <i class="bi bi-card-text"></i>Task Information
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <div class="oa-field">
+                            <label for="taskTitle">
+                                Task Title <span class="oa-required">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="taskTitle"
+                                   maxlength="200"
+                                   required
+                                   placeholder="e.g. CCTV Footage Analysis">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="oa-field">
+                            <label for="taskCategory">
+                                Task Category <span class="oa-required">*</span>
+                            </label>
+                            <select class="form-select" id="taskCategory" required>
+                                <option value="GENERAL">General Task</option>
+                                <option value="INVESTIGATION">Investigation</option>
+                                <option value="VERIFICATION">Verification</option>
+                                <option value="EVIDENCE_COLLECTION">Evidence Collection</option>
+                                <option value="WITNESS_STATEMENT">Witness Statement</option>
+                                <option value="CROSS_STATION_COORDINATION">Cross-Station Coordination</option>
+                                <option value="FIELD_VISIT">Field Visit</option>
+                                <option value="DOCUMENT_REVIEW">Document Review</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="oa-field">
+                            <label for="taskDescription">Task Description</label>
+                            <textarea class="form-control"
+                                      id="taskDescription"
+                                      maxlength="10000"
+                                      placeholder="Describe the investigation work and instructions..."></textarea>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="oa-form-divider"></div>
+
+                <div class="oa-form-section-title">
+                    <i class="bi bi-diagram-2"></i>Station and Case Linking
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <div class="oa-field">
+                            <label for="taskStation">Assigned Station</label>
+                            <select class="form-select" id="taskStation" required>
+                                <option value="">Loading station...</option>
+                            </select>
+                            <div class="form-text">
+                                You can create tasks only for your own station.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="oa-field">
+                            <label for="relatedFir">Related FIR</label>
+                            <select class="form-select" id="relatedFir">
+                                <option value="">General Task — No FIR linked</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6" id="caseLinkField" hidden>
+                        <div class="oa-field">
+                            <label for="relatedCaseLink">Related Case Link</label>
+                            <select class="form-select" id="relatedCaseLink">
+                                <option value="">No case link</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="oa-field">
+                            <label for="requiredSkill">
+                                Required Investigator Skill <span class="oa-required">*</span>
+                            </label>
+                            <select class="form-select" id="requiredSkill" required>
+                                <option value="">Select required skill</option>
+                            </select>
+                            <div class="form-text">
+                                Select the exact skill required for this task.
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="oa-form-divider"></div>
+
+                <div class="oa-form-section-title">
+                    <i class="bi bi-calendar2-check"></i>Priority and Duration
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-4">
+                        <div class="oa-field">
+                            <label for="taskPriority">Priority</label>
+                            <select class="form-select" id="taskPriority" required>
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                                <option value="URGENT">Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="oa-field">
+                            <label for="taskDueDate">Deadline</label>
+                            <input type="datetime-local"
+                                   class="form-control"
+                                   id="taskDueDate">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="oa-field">
+                            <label for="estimatedDuration">Estimated Duration (Days)</label>
+                            <input type="number"
+                                   class="form-control"
+                                   id="estimatedDuration"
+                                   min="0.1"
+                                   max="365"
+                                   step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="oa-field">
+                            <label for="minDuration">Minimum Duration (Days)</label>
+                            <input type="number"
+                                   class="form-control"
+                                   id="minDuration"
+                                   min="0.1"
+                                   max="365"
+                                   step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="oa-field">
+                            <label for="maxDuration">Maximum Duration (Days)</label>
+                            <input type="number"
+                                   class="form-control"
+                                   id="maxDuration"
+                                   min="0.1"
+                                   max="365"
+                                   step="0.1">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="oa-notice mt-3">
+                <i class="bi bi-lightning-charge-fill fs-5"></i>
+                <div>
+                    <strong>Automatic Assignment:</strong>
+                    The system checks station, required skill, investigator status,
+                    availability and workload before assigning the task.
+                </div>
+            </div>
+
+            <div class="oa-form-actions">
+                <button type="reset"
+                        class="btn btn-outline-secondary"
+                        id="resetTaskFormBtn">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Form
+                </button>
+
+                <button type="submit"
+                        class="btn oa-primary"
+                        id="createTaskBtn">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>
+                    Create & Auto-Allocate Task
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- ADMIN ONLY: OPTIMIZATION CRITERIA -->
+    <section class="oa-card mb-4"
+             id="criteriaSection"
+             data-admin-only
+             hidden>
+
+        <div class="oa-heading">
+            <div>
+                <h3><i class="bi bi-sliders"></i>Optimization Criteria</h3>
+                <p>
+                    Configure the allocation factors used by the task assignment engine.
+                </p>
+            </div>
+            <span class="oa-badge">Administrator controls</span>
+        </div>
+
+        <div class="row g-3">
+
+            <div class="col-12 col-md-4">
+                <div class="oa-field">
+                    <label for="priorityWeight">Priority Weight (%)</label>
+                    <input type="number"
+                           class="form-control"
+                           id="priorityWeight"
+                           min="0"
+                           max="100"
+                           value="60">
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="oa-field">
+                    <label for="deadlineWeight">Deadline Weight (%)</label>
+                    <input type="number"
+                           class="form-control"
+                           id="deadlineWeight"
+                           min="0"
+                           max="100"
+                           value="40">
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="oa-field">
+                    <label for="allocationMode">Allocation Strategy</label>
+                    <select class="form-select" id="allocationMode">
+                        <option value="balanced">Balanced Workload</option>
+                        <option value="priority">Priority-Based</option>
+                        <option value="deadline">Deadline-Based</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="oa-form-actions">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    id="resetCriteriaBtn">
+                Reset
+            </button>
+
+            <button type="button"
+                    class="btn oa-primary"
+                    id="saveCriteriaBtn">
+                <i class="bi bi-check2 me-1"></i>Apply Criteria
+            </button>
+        </div>
+
+    </section>
+
+    <!-- ADMIN + CHIEF ONLY: WORKLOAD -->
+    <section class="oa-card mb-4"
+             id="workloadSection"
+             data-admin
+             hidden>
+
+        <div class="oa-heading">
+            <div>
+                <h3><i class="bi bi-person-lines-fill"></i>Investigator Workload Analysis</h3>
+                <p>
+                    Task distribution, completed work, priority load and resource capacity.
+                </p>
+            </div>
+            <span class="oa-badge" id="workloadCount">Loading...</span>
+        </div>
+
+        <div class="oa-table-wrap">
+            <table class="table oa-table">
+                <thead>
+                <tr>
+                    <th>Investigator</th>
+                    <th>Station</th>
+                    <th>Total Tasks</th>
+                    <th>Active Tasks</th>
+                    <th>Completed</th>
+                    <th>High Priority</th>
+                    <th>Capacity</th>
+                </tr>
+                </thead>
+
+                <tbody id="workloadTableBody">
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-secondary">
+                        Loading investigator workload...
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- INVESTIGATOR ONLY: OWN TASKS -->
+    <section class="oa-card mb-4"
+             id="investigatorTasksSection"
+             data-investigator-only
+             hidden>
+
+        <div class="oa-heading">
+            <div>
+                <h3><i class="bi bi-list-check"></i>My Assigned Tasks</h3>
+                <p>
+                    Active and completed tasks assigned to your investigator account.
+                </p>
+            </div>
+            <span class="oa-badge">Investigator workspace</span>
+        </div>
+
+        <div id="investigatorTasksContainer">
+            <div class="oa-empty">
+                Your assigned tasks will appear here.
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ADMIN + CHIEF ONLY: UNASSIGNED TASKS -->
+    <section class="oa-card mb-4"
+             id="unassignedSection"
+             data-admin
+             hidden>
+
+        <div class="oa-heading">
+            <div>
+                <h3><i class="bi bi-inbox"></i>Unassigned Tasks</h3>
+                <p>
+                    Tasks for which no eligible investigator is currently assigned.
+                </p>
+            </div>
+            <span class="oa-badge" id="unassignedCount">—</span>
+        </div>
+
+        <div class="oa-table-wrap">
+            <table class="table oa-table">
+                <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>FIR</th>
+                    <th>Station</th>
+                    <th>Priority</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody id="unassignedTasksBody">
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-secondary">
+                        Loading unassigned tasks...
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- ADMIN + CHIEF ONLY: COMPLETED TASKS -->
+    <section class="oa-card mb-4"
+             id="completedTasksSection"
+             data-admin-or-chief
+             hidden>
+
+        <div class="oa-heading">
+            <div>
+                <h3>
+                    <i class="bi bi-check-circle-fill text-success"></i>
+                    Completed Tasks
+                </h3>
+                <p>
+                    Investigation tasks completed by investigators in the permitted station scope.
+                </p>
+            </div>
+
+            <span class="oa-badge" id="completedTasksCount">0</span>
+        </div>
+
+        <div id="completedTasksContainer">
+            <div class="oa-empty">
+                No completed tasks available.
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ADMIN + CHIEF ONLY: RECENT ASSIGNMENT ACTIVITY -->
+    <section class="oa-card mb-4"
+             id="allocationResultsSection"
+             data-admin-or-chief
+             hidden>
+
+        <div class="oa-heading">
+            <div>
+                <h3><i class="bi bi-lightning-charge"></i>Recent Assignment Activity</h3>
+                <p>
+                    Actual assigned tasks and tasks awaiting an eligible investigator.
+                </p>
+            </div>
+
+            <span class="oa-badge" id="allocationStatus">
+                Live task records
+            </span>
+        </div>
+
+        <div id="recommendationsContainer">
+            <div class="oa-empty">
+                Assignment activity will appear here.
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="oa-footer">
+        Police Case Linking and Cross-Station Investigation Coordination System
+        <span class="mx-1">·</span>
+        Investigation Task Allocation
+    </footer>
+
+</div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/optimization_allocation.js"></script>
+
+</body>
+</html>

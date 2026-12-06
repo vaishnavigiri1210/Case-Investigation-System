@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Linking & Review | Police Case System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #14243a;
+            --navy-light: #203a59;
+            --blue: #2563eb;
+            --bg: #f4f7fb;
+            --text: #263449;
+            --muted: #718096;
+            --border: #e5eaf1;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            position: fixed;
+            inset: 0 auto 0 0;
+            background: var(--navy);
+            color: white;
+            padding: 24px 16px;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 17px;
+            font-weight: 800;
+            padding: 4px 10px 28px;
+            line-height: 1.5;
+        }
+
+        .brand small {
+            display: block;
+            color: #a9bad0;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .nav-label {
+            color: #91a4bb;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 12px 12px 8px;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #d2dbea;
+            text-decoration: none;
+            padding: 11px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .side-link:hover, .side-link.active {
+            background: var(--navy-light);
+            color: white;
+        }
+
+        .side-link.active {
+            border-left: 3px solid #60a5fa;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 28px 32px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0;
+            color: var(--navy);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .user-chip {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 9px 13px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 21px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(20, 36, 58, .035);
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 750;
+            color: var(--navy);
+            margin-bottom: 5px;
+        }
+
+        .panel-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #536176;
+        }
+
+        .form-select, .form-control {
+            font-size: 12px;
+            border-color: #dce3ec;
+            min-height: 40px;
+        }
+
+        .btn {
+            font-size: 12px;
+            font-weight: 650;
+            border-radius: 8px;
+            padding: 10px 15px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            border-color: var(--blue);
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 17px;
+            height: 100%;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            color: var(--navy);
+            font-size: 25px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .stat-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: #edf4ff;
+            color: var(--blue);
+        }
+
+        .link-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 14px;
+            background: white;
+        }
+
+        .fir-heading {
+            color: var(--navy);
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .fir-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .score-box {
+            background: #f7f9fc;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 12px;
+            height: 100%;
+        }
+
+        .score-label {
+            font-size: 10px;
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            color: var(--navy);
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        .section-heading {
+            font-size: 11px;
+            font-weight: 800;
+            margin: 16px 0 8px;
+        }
+
+        .info-list {
+            font-size: 11px;
+            color: #526176;
+            padding-left: 18px;
+            margin-bottom: 0;
+        }
+
+        .info-list li { margin-bottom: 5px; }
+
+        .status {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 5px 9px;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        .status-PENDING { background: #fff4d8; color: #946200; }
+        .status-ACCEPTED { background: #dcfce7; color: #166534; }
+        .status-REJECTED { background: #fee2e2; color: #991b1b; }
+        .status-NEEDS_MORE_INFORMATION { background: #dbeafe; color: #1e40af; }
+
+        .btn-review {
+            padding: 7px 10px;
+            font-size: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 42px 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: #9aabc0;
+        }
+
+        .history-item {
+            border-left: 2px solid #cbd5e1;
+            padding: 2px 0 15px 14px;
+            margin-left: 5px;
+            font-size: 11px;
+        }
+
+        .history-item:last-child { padding-bottom: 0; }
+
+        .history-title {
+            font-weight: 750;
+            color: var(--navy);
+        }
+
+        .history-meta {
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .disclaimer {
+            font-size: 10px;
+            color: #718096;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar { width: 65px; padding: 20px 8px; }
+            .brand { font-size: 0; padding: 5px; }
+            .brand small, .nav-label, .side-link span { display: none; }
+            .side-link { justify-content: center; padding: 13px 5px; }
+            .main { margin-left: 65px; padding: 20px 14px; }
+        }
+
+        @media (max-width: 575px) {
+            .topbar { align-items: flex-start; flex-direction: column; }
+            .main { padding: 16px 10px; }
+            .panel { padding: 15px; }
+        }
+    </style>
+
+<link rel="stylesheet" href="/assets/css/ui-shell.css">
+</head>
+
+<body>
+<script src="/assets/js/app.js"></script>
+
+
+<aside class="sidebar">
+    <div class="brand">
+        POLICE CASE SYSTEM
+        <small>INVESTIGATION PORTAL</small>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <a class="side-link" href="dashboard.html"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+    <a class="side-link" href="fir_management.html"><i class="bi bi-file-earmark-text"></i><span>FIR Management</span></a>
+    <a class="side-link" href="person_management.html"><i class="bi bi-people"></i><span>Person Management</span></a>
+    <a class="side-link" href="vehicle_management.html"><i class="bi bi-car-front"></i><span>Vehicle Management</span></a>
+    <a class="side-link" href="evidence_management.html"><i class="bi bi-folder2-open"></i><span>Evidence Management</span></a>
+    <a class="side-link active" href="case_linking.html"><i class="bi bi-diagram-3"></i><span>Case Linking & Review</span></a>
+
+    <div class="nav-label mt-3">INVESTIGATION</div>
+    <a class="side-link" href="graph_analysis.html"><i class="bi bi-share"></i><span>Graph Analysis</span></a>
+    <a class="side-link" href="coordination.html"><i class="bi bi-list-check"></i><span>Coordination & Tasks</span></a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1 class="page-title">Case Linking & Review</h1>
+            <div class="subtitle">Identify potential relationships between FIR records across police stations.</div>
+        </div>
+        <div class="user-chip">
+            <i class="bi bi-shield-check me-1"></i>
+            Authorized Investigation Portal
+        </div>
+    </div>
+
+    <div id="alertArea"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div class="stat-label">Total Candidate Pairs</div>
+                    <div class="stat-icon"><i class="bi bi-diagram-3"></i></div>
+                </div>
+                <div class="stat-value" id="totalLinks">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div class="stat-label">Pending Reviews</div>
+                    <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+                <div class="stat-value" id="pendingLinks">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div class="stat-label">Accepted Links</div>
+                    <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                </div>
+                <div class="stat-value" id="acceptedLinks">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div class="stat-label">Rejected Links</div>
+                    <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
+                </div>
+                <div class="stat-value" id="rejectedLinks">0</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="panel-title">Generate Candidate FIR Links</div>
+        <div class="panel-subtitle">
+            Select a registered FIR to identify potential related cases using the configured comparison logic.
+        </div>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label" for="firSelect">Select FIR</label>
+                <select class="form-select" id="firSelect">
+                    <option value="">Loading FIR records...</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100" id="generateBtn" type="button">
+                    <i class="bi bi-stars me-1"></i> Generate Candidates
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-3 disclaimer">
+            <i class="bi bi-info-circle me-1"></i>
+            Generated links are investigative suggestions only. They do not establish guilt or prove that two cases are connected.
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <div class="panel-title mb-1">Candidate Case Links</div>
+                <div class="panel-subtitle mb-0">Review similarity details and record an authorized officer decision.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <select class="form-select" id="statusFilter" style="width: 185px;">
+                    <option value="">All Review Statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="ACCEPTED">Accepted</option>
+                    <option value="REJECTED">Rejected</option>
+                    <option value="NEEDS_MORE_INFORMATION">Need More Information</option>
+                </select>
+                <button class="btn btn-outline-secondary" id="refreshBtn" type="button">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="linksContainer">
+            <div class="empty-state">
+                <i class="bi bi-arrow-repeat"></i>
+                Loading candidate links...
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold">Review Candidate Link</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="reviewLinkId">
+
+                <label class="form-label" for="reviewStatus">Decision</label>
+                <select class="form-select mb-3" id="reviewStatus">
+                    <option value="ACCEPTED">Accept Link</option>
+                    <option value="REJECTED">Reject Link</option>
+                    <option value="NEEDS_MORE_INFORMATION">Need More Information</option>
+                </select>
+
+                <label class="form-label" for="reviewRemarks">Review Remarks</label>
+                <textarea class="form-control" id="reviewRemarks" rows="4"
+                    placeholder="Enter reason or investigation remarks..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" id="submitReviewBtn" type="button">
+                    Save Review
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header">
+                <h5 class="modal-title fs-6 fw-bold">
+                    <i class="bi bi-clock-history me-2"></i>Review History
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="historyContent">
+                <div class="empty-state">Loading history...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/case_linking.js"></script>
+
+</body>
+</html>

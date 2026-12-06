@@ -1,0 +1,939 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#101d32">
+
+    <title>Sign In | Police Case Linking System</title>
+
+    <style>
+        /* =====================================================
+           POLICE CASE LINKING SYSTEM
+           PROFESSIONAL LOGIN PAGE
+           Self-contained CSS
+        ===================================================== */
+
+        :root {
+            --primary: #2869c8;
+            --primary-dark: #1e56a7;
+            --navy: #101d32;
+            --navy-light: #192c49;
+            --text: #172338;
+            --muted: #7c899c;
+            --border: #e2e8f0;
+            --surface: #ffffff;
+            --background: #f2f5fa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+        }
+
+        body.login-page {
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                radial-gradient(
+                    circle at 10% 10%,
+                    rgba(59, 130, 246, .07),
+                    transparent 30%
+                ),
+                #f2f5fa;
+
+            color: var(--text);
+
+            font-family:
+                Inter,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        /* MAIN CONTAINER */
+
+        .login-container {
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+
+            width: 100%;
+            max-width: 1080px;
+            min-height: 640px;
+
+            overflow: hidden;
+
+            border: 1px solid rgba(226, 232, 240, .8);
+            border-radius: 20px;
+
+            background: #fff;
+
+            box-shadow:
+                0 25px 70px rgba(15, 29, 50, .12),
+                0 3px 10px rgba(15, 29, 50, .03);
+        }
+
+        /* LEFT BRAND PANEL */
+
+        .login-brand-panel {
+            position: relative;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            min-width: 0;
+            padding: 58px 58px 30px;
+
+            overflow: hidden;
+
+            color: #fff;
+
+            background:
+                radial-gradient(
+                    circle at 85% 12%,
+                    rgba(64, 133, 231, .22),
+                    transparent 33%
+                ),
+                linear-gradient(
+                    145deg,
+                    #1a3455 0%,
+                    #122640 48%,
+                    #0d1a2d 100%
+                );
+        }
+
+        .login-brand-panel::before {
+            content: "";
+
+            position: absolute;
+
+            width: 360px;
+            height: 360px;
+
+            right: -180px;
+            bottom: -170px;
+
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 50%;
+
+            box-shadow:
+                0 0 0 38px rgba(255, 255, 255, .025),
+                0 0 0 80px rgba(255, 255, 255, .018);
+        }
+
+        .login-brand-panel::after {
+            content: "";
+
+            position: absolute;
+
+            width: 180px;
+            height: 180px;
+
+            top: 42%;
+            left: -115px;
+
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: 50%;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-emblem {
+            display: grid;
+            place-items: center;
+
+            width: 58px;
+            height: 58px;
+
+            margin-bottom: 42px;
+
+            border: 1px solid rgba(255, 255, 255, .22);
+            border-radius: 15px;
+
+            color: #fff;
+            background: rgba(255, 255, 255, .10);
+
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+
+            font-size: 17px;
+            font-weight: 850;
+            letter-spacing: 1px;
+        }
+
+        .brand-label {
+            margin: 0 0 16px;
+
+            color: #91bdff;
+
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .login-brand-panel h1 {
+            margin: 0;
+
+            color: #fff;
+
+            font-size: clamp(36px, 4vw, 47px);
+            font-weight: 800;
+            line-height: 1.17;
+            letter-spacing: -1.7px;
+        }
+
+        .brand-description {
+            max-width: 420px;
+
+            margin: 23px 0 38px;
+
+            color: #c0cddd;
+
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.9;
+        }
+
+        /* FEATURE LIST */
+
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+
+            color: #e5edf7;
+
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .feature-icon {
+            display: grid;
+            place-items: center;
+
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+
+            border: 1px solid rgba(145, 189, 255, .24);
+            border-radius: 10px;
+
+            color: #a7ccff;
+            background: rgba(59, 130, 246, .13);
+
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        /* LEFT FOOTER */
+
+        .brand-footer {
+            position: relative;
+            z-index: 1;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            padding-top: 21px;
+
+            border-top: 1px solid rgba(255, 255, 255, .13);
+
+            color: #91a5bf;
+
+            font-size: 8px;
+            font-weight: 750;
+            letter-spacing: 1.15px;
+        }
+
+        /* RIGHT FORM PANEL */
+
+        .login-form-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            min-width: 0;
+            padding: 45px 55px 25px;
+
+            background: #fff;
+        }
+
+        .login-form-wrapper {
+            width: 100%;
+            max-width: 365px;
+            margin: auto;
+        }
+
+        /* MOBILE BRAND */
+
+        .mobile-brand {
+            display: none;
+        }
+
+        /* HEADING */
+
+        .login-heading {
+            margin-bottom: 35px;
+        }
+
+        .section-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            margin: 0 0 13px;
+
+            color: var(--primary);
+
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.8px;
+        }
+
+        .section-eyebrow::before {
+            content: "";
+
+            width: 20px;
+            height: 2px;
+
+            border-radius: 3px;
+
+            background: var(--primary);
+        }
+
+        .login-heading h2 {
+            margin: 0;
+
+            color: #172338;
+
+            font-size: 31px;
+            font-weight: 800;
+            letter-spacing: -1.1px;
+        }
+
+        .login-heading > p:last-child {
+            margin: 11px 0 0;
+
+            color: #8491a3;
+
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* FORM */
+
+        #loginForm {
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 23px;
+        }
+
+        .form-group label {
+            display: block;
+
+            margin-bottom: 9px;
+
+            color: #35445a;
+
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .password-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group input {
+            display: block;
+
+            width: 100%;
+            height: 49px;
+
+            padding: 0 15px;
+
+            outline: none;
+
+            border: 1px solid #dce3ec;
+            border-radius: 9px;
+
+            color: #24344a;
+            background: #fafbfd;
+
+            font-size: 12px;
+
+            transition:
+                border-color .2s ease,
+                box-shadow .2s ease,
+                background .2s ease;
+        }
+
+        .form-group input::placeholder {
+            color: #a4afbd;
+        }
+
+        .form-group input:hover {
+            border-color: #c5d1df;
+        }
+
+        .form-group input:focus {
+            border-color: #4a8bea;
+
+            background: #fff;
+
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .10);
+        }
+
+        /* PASSWORD */
+
+        .password-input-wrapper {
+            position: relative;
+        }
+
+        .password-input-wrapper input {
+            padding-right: 68px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+
+            transform: translateY(-50%);
+
+            padding: 5px 4px;
+
+            border: none;
+            outline: none;
+
+            color: #3979d6;
+            background: transparent;
+
+            font-size: 11px;
+            font-weight: 750;
+
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            color: #1e56a7;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #3979d6;
+            outline-offset: 3px;
+            border-radius: 3px;
+        }
+
+        /* LOGIN MESSAGE */
+
+        .login-message {
+            margin: 0 0 17px;
+            padding: 11px 13px;
+
+            border: 1px solid #f0c5c5;
+            border-radius: 8px;
+
+            color: #a52828;
+            background: #fff3f2;
+
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .login-message[hidden] {
+            display: none !important;
+        }
+
+        .login-message.success {
+            border-color: #b8e3cd;
+
+            color: #176b43;
+            background: #effaf4;
+        }
+
+        /* SIGN IN BUTTON */
+
+        .login-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            width: 100%;
+            min-height: 49px;
+
+            margin-top: 9px;
+            padding: 0 17px;
+
+            border: none;
+            border-radius: 9px;
+
+            color: #fff;
+            background: linear-gradient(110deg, #2869c8, #397fe0);
+
+            font-size: 12px;
+            font-weight: 750;
+
+            cursor: pointer;
+
+            box-shadow: 0 7px 17px rgba(47, 112, 207, .19);
+
+            transition:
+                transform .2s ease,
+                box-shadow .2s ease,
+                background .2s ease;
+        }
+
+        .login-button:hover {
+            transform: translateY(-1px);
+
+            background: linear-gradient(110deg, #205bb0, #3173d1);
+
+            box-shadow: 0 10px 22px rgba(47, 112, 207, .25);
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        .login-button:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .button-arrow {
+            font-size: 19px;
+            font-weight: 400;
+        }
+
+        /* BOTTOM TEXT */
+
+        .login-bottom-text {
+            margin-top: 30px;
+            padding-top: 20px;
+
+            border-top: 1px solid #edf0f4;
+
+            color: #9aa5b4;
+
+            font-size: 10px;
+            text-align: center;
+        }
+
+        /* RIGHT FOOTER */
+
+        .form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            padding-top: 20px;
+
+            color: #a0aaba;
+
+            font-size: 9px;
+        }
+
+        /* TABLET */
+
+        @media (max-width: 900px) {
+
+            body.login-page {
+                padding: 20px;
+            }
+
+            .login-container {
+                grid-template-columns: 1fr 1fr;
+                min-height: 610px;
+            }
+
+            .login-brand-panel {
+                padding: 45px 35px 25px;
+            }
+
+            .login-form-panel {
+                padding: 35px 30px 22px;
+            }
+
+            .login-brand-panel h1 {
+                font-size: 35px;
+            }
+
+            .brand-description {
+                font-size: 12px;
+            }
+
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 680px) {
+
+            body.login-page {
+                display: block;
+                padding: 15px 0;
+            }
+
+            .login-container {
+                display: flex;
+                flex-direction: column;
+
+                width: calc(100% - 28px);
+                min-height: calc(100vh - 30px);
+
+                margin: 0 auto;
+
+                border-radius: 15px;
+            }
+
+            .login-brand-panel {
+                display: none;
+            }
+
+            .login-form-panel {
+                flex: 1;
+                min-height: calc(100vh - 30px);
+
+                padding: 30px 25px 20px;
+            }
+
+            .login-form-wrapper {
+                max-width: 420px;
+            }
+
+            .mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+
+                margin-bottom: 48px;
+
+                color: #243750;
+
+                font-size: 11px;
+                font-weight: 850;
+                letter-spacing: 1px;
+            }
+
+            .small-emblem {
+                width: 44px;
+                height: 44px;
+                flex: 0 0 44px;
+
+                margin: 0;
+
+                border: none;
+                border-radius: 11px;
+
+                color: #fff;
+                background: #183452;
+
+                font-size: 13px;
+            }
+
+            .login-heading h2 {
+                font-size: 27px;
+            }
+
+            .form-footer {
+                margin-top: 30px;
+            }
+
+        }
+
+        @media (max-width: 380px) {
+
+            .login-form-panel {
+                padding-right: 19px;
+                padding-left: 19px;
+            }
+
+            .login-heading h2 {
+                font-size: 25px;
+            }
+
+            .brand-footer {
+                font-size: 7px;
+            }
+
+        }
+
+        /* ACCESSIBILITY */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body class="login-page">
+
+    <main class="login-container">
+
+        <!-- LEFT BRANDING PANEL -->
+
+        <section class="login-brand-panel">
+
+            <div class="brand-content">
+
+                <div class="brand-emblem">
+                    <span>PCS</span>
+                </div>
+
+                <p class="brand-label">
+                    POLICE INVESTIGATION MANAGEMENT
+                </p>
+
+                <h1>
+                    Police Case<br>
+                    Linking System
+                </h1>
+
+                <p class="brand-description">
+                    A centralized investigation management platform
+                    designed to support case tracking, information
+                    analysis and coordination between police stations.
+                </p>
+
+                <div class="brand-features">
+
+                    <div class="feature-item">
+                        <span class="feature-icon">01</span>
+                        <span>Centralized FIR Management</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">02</span>
+                        <span>Cross-Station Case Coordination</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <span class="feature-icon">03</span>
+                        <span>Investigation Intelligence</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="brand-footer">
+
+                <span>POLICE CASE LINKING SYSTEM</span>
+
+                <span>MANAGEMENT PLATFORM</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT LOGIN PANEL -->
+
+        <section class="login-form-panel">
+
+            <div class="login-form-wrapper">
+
+
+                <!-- MOBILE BRAND -->
+
+                <div class="mobile-brand">
+
+                    <div class="brand-emblem small-emblem">
+                        <span>PCS</span>
+                    </div>
+
+                    <span>POLICE CASE SYSTEM</span>
+
+                </div>
+
+
+                <!-- HEADING -->
+
+                <div class="login-heading">
+
+                    <p class="section-eyebrow">
+                        ACCOUNT ACCESS
+                    </p>
+
+                    <h2>Welcome back</h2>
+
+                    <p>
+                        Enter your credentials to access your account.
+                    </p>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form id="loginForm">
+
+                    <!-- EMAIL / BADGE NUMBER -->
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email address / Badge number
+                        </label>
+
+                        <input
+                            type="text"
+                            id="email"
+                            name="username"
+                            placeholder="Enter email or badge number"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="form-group">
+
+                        <div class="password-label-row">
+
+                            <label for="password">
+                                Password
+                            </label>
+
+                        </div>
+
+
+                        <div class="password-input-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="togglePassword"
+                                class="password-toggle"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- LOGIN MESSAGE -->
+
+                    <div
+                        id="loginMessage"
+                        class="login-message"
+                        role="alert"
+                        aria-live="polite"
+                        hidden
+                    ></div>
+
+
+                    <!-- LOGIN BUTTON -->
+
+                    <button
+                        type="submit"
+                        id="loginButton"
+                        class="login-button"
+                    >
+
+                        <span id="loginButtonText">
+                            Sign In
+                        </span>
+
+                        <span class="button-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+                </form>
+
+
+                <div class="login-bottom-text">
+                    Police Case Linking System
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <footer class="form-footer">
+
+                <span>Version 1.0.0</span>
+
+                <span>Police Case Management</span>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+
+    <!-- EXISTING AUTHENTICATION JAVASCRIPT -->
+
+    <script src="/assets/js/auth.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,691 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Multi-Criteria Decision Analysis | Police Case System</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+
+        .mcda-content {
+            max-width: 1500px;
+            width: 100%;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .mcda-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .mcda-header h1 {
+            color: #0f172a;
+            font-size: clamp(23px, 3vw, 31px);
+            font-weight: 850;
+            margin: 5px 0;
+        }
+
+        .mcda-header p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .mcda-eyebrow {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .mcda-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 21px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+        }
+
+        .mcda-card h2 {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 7px;
+        }
+
+        .mcda-description {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .mcda-label {
+            display: block;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .mcda-input {
+            width: 100%;
+            min-height: 145px;
+            resize: vertical;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 12px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #0f172a;
+            background: #fff;
+            line-height: 1.6;
+        }
+
+        .mcda-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+        }
+
+        .mcda-input:disabled {
+            background: #f8fafc;
+            cursor: not-allowed;
+        }
+
+        .mcda-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 750;
+            background: #2563eb;
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .mcda-button:hover {
+            background: #1d4ed8;
+            color: #fff;
+        }
+
+        .mcda-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .mcda-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .mcda-secondary:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .mcda-result {
+            margin-top: 17px;
+            padding: 15px;
+            border-radius: 9px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .mcda-result pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+            color: #334155;
+            margin: 12px 0 0;
+            line-height: 1.6;
+        }
+
+        .mcda-alert {
+            padding: 12px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .mcda-alert.error {
+            color: #991b1b;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .mcda-alert.success {
+            color: #166534;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .mcda-alert.info {
+            color: #1e40af;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .mcda-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+
+        .mcda-note {
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            color: #1e40af;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+
+        .mcda-permission {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .mcda-help {
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .mcda-result-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .mcda-result table {
+            min-width: 420px;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .mcda-result table th {
+            color: #475569;
+            font-weight: 750;
+            background: #f1f5f9;
+        }
+
+        .mcda-loading {
+            opacity: .65;
+            pointer-events: none;
+        }
+
+        .mcda-section-icon {
+            margin-right: 5px;
+            color: #2563eb;
+        }
+
+        @media (max-width: 650px) {
+            .mcda-content {
+                padding: 14px;
+            }
+
+            .mcda-card {
+                padding: 15px;
+            }
+
+            .mcda-actions .mcda-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<script src="/assets/js/app.js"></script>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">◉</div>
+
+            <div>
+                <strong>POLICE SYSTEM</strong>
+                <small>Crime Analytics</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <span class="nav-heading">ANALYTICS</span>
+
+            <a href="/dashboard.html" class="nav-link">
+                <i class="bi bi-grid"></i>
+                Dashboard
+            </a>
+
+            <a href="/math_intelligence.html" class="nav-link">
+                <i class="bi bi-diagram-3"></i>
+                Mathematical & Intelligence Lab
+            </a>
+
+            <a href="/mcda.html" class="nav-link active">
+                <i class="bi bi-sliders"></i>
+                MCDA Workspace
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" id="logoutButton" type="button">
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <div class="mcda-content">
+
+            <!-- HEADER -->
+            <header class="mcda-header">
+
+                <div>
+                    <div class="mcda-eyebrow">
+                        DECISION SCIENCE · AHP · TOPSIS
+                    </div>
+
+                    <h1>Multi-Criteria Decision Analysis</h1>
+
+                    <p>
+                        Calculate criterion weights and rank alternatives
+                        using structured mathematical decision-making methods.
+                    </p>
+
+                    <div class="mt-3">
+                        <span class="mcda-permission" id="permissionLabel">
+                            <i class="bi bi-shield-check"></i>
+                            Checking permissions...
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button type="button"
+                            class="mcda-button mcda-secondary"
+                            id="refreshPermissionBtn">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh
+                    </button>
+
+                    <a href="/math_intelligence.html"
+                       class="mcda-button mcda-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Lab
+                    </a>
+
+                </div>
+
+            </header>
+
+            <!-- ALERT -->
+            <div id="mcdaAlert"
+                 class="mcda-alert"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
+
+            <!-- AHP -->
+            <section class="mcda-card">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                    <div>
+                        <h2>
+                            <i class="bi bi-diagram-3 mcda-section-icon"></i>
+                            AHP — Analytic Hierarchy Process
+                        </h2>
+
+                        <p class="mcda-description">
+                            Enter criteria and their pairwise comparison matrix.
+                            AHP calculates the relative importance of each criterion.
+                        </p>
+                    </div>
+
+                    <span class="mcda-permission">
+                        <i class="bi bi-calculator"></i>
+                        Weight calculation
+                    </span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="mcda-label" for="ahpCriteria">
+                        Criteria (JSON array)
+                    </label>
+
+                    <textarea
+                        id="ahpCriteria"
+                        class="mcda-input"
+                        spellcheck="false">[
+  "Person Match",
+  "Vehicle Match",
+  "Evidence Match"
+]</textarea>
+
+                    <div class="mcda-help">
+                        Each criterion must have a unique, non-empty name.
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="mcda-label" for="ahpMatrix">
+                        Pairwise Comparison Matrix (JSON 2D array)
+                    </label>
+
+                    <textarea
+                        id="ahpMatrix"
+                        class="mcda-input"
+                        spellcheck="false">[
+  [1, 3, 5],
+  [0.333333, 1, 2],
+  [0.2, 0.5, 1]
+]</textarea>
+
+                    <div class="mcda-help">
+                        Matrix dimensions must be N × N, where N is the number
+                        of criteria. Diagonal values must be 1 and comparisons
+                        should be positive and reciprocal.
+                    </div>
+
+                </div>
+
+                <div class="mcda-actions">
+
+                    <button class="mcda-button"
+                            id="runAHP"
+                            type="button">
+                        <i class="bi bi-calculator"></i>
+                        Calculate AHP Weights
+                    </button>
+
+                    <button class="mcda-button mcda-secondary"
+                            id="resetAHP"
+                            type="button">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset Example
+                    </button>
+
+                </div>
+
+                <div class="mcda-result" id="ahpResult" hidden>
+
+                    <div class="mcda-result-heading">
+                        <strong>
+                            <i class="bi bi-check-circle"></i>
+                            AHP Calculation Result
+                        </strong>
+
+                        <button type="button"
+                                class="mcda-button mcda-secondary"
+                                id="copyAHPResult">
+                            <i class="bi bi-clipboard"></i>
+                            Copy Result
+                        </button>
+                    </div>
+
+                    <div id="ahpStructuredResult"></div>
+
+                    <details class="mt-3">
+                        <summary class="small fw-bold">
+                            View complete backend response
+                        </summary>
+
+                        <pre id="ahpOutput"></pre>
+                    </details>
+
+                </div>
+
+            </section>
+
+            <!-- TOPSIS -->
+            <section class="mcda-card">
+
+                <div>
+                    <h2>
+                        <i class="bi bi-bar-chart-line mcda-section-icon"></i>
+                        TOPSIS — Ranking Alternatives
+                    </h2>
+
+                    <p class="mcda-description">
+                        Evaluate alternatives using multiple criteria, their
+                        relative weights and benefit/cost classification.
+                        TOPSIS calculates the relative closeness of each alternative
+                        to the ideal solution.
+                    </p>
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="mcda-label" for="topsisAlternatives">
+                        Alternatives (JSON array)
+                    </label>
+
+                    <textarea
+                        id="topsisAlternatives"
+                        class="mcda-input"
+                        spellcheck="false">[
+  "Case A",
+  "Case B",
+  "Case C"
+]</textarea>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="mcda-label" for="topsisCriteria">
+                        Criteria (JSON array)
+                    </label>
+
+                    <textarea
+                        id="topsisCriteria"
+                        class="mcda-input"
+                        spellcheck="false">[
+  "Person Match",
+  "Vehicle Match",
+  "Evidence Match"
+]</textarea>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="mcda-label" for="topsisMatrix">
+                        Decision Matrix
+                    </label>
+
+                    <textarea
+                        id="topsisMatrix"
+                        class="mcda-input"
+                        spellcheck="false">[
+  [0.8, 0.7, 0.9],
+  [0.6, 0.9, 0.7],
+  [0.9, 0.6, 0.8]
+]</textarea>
+
+                    <div class="mcda-help">
+                        Rows represent alternatives. Columns represent criteria.
+                        The matrix must contain one row per alternative and
+                        one column per criterion.
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="mcda-label" for="topsisWeights">
+                        Criterion Weights (JSON array)
+                    </label>
+
+                    <textarea
+                        id="topsisWeights"
+                        class="mcda-input"
+                        spellcheck="false">[
+  0.5,
+  0.3,
+  0.2
+]</textarea>
+
+                    <div class="mcda-help">
+                        Enter one positive numeric weight for each criterion.
+                        The example weights sum to 1.
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="mcda-label" for="topsisTypes">
+                        Criterion Types (benefit or cost)
+                    </label>
+
+                    <textarea
+                        id="topsisTypes"
+                        class="mcda-input"
+                        spellcheck="false">[
+  "benefit",
+  "benefit",
+  "benefit"
+]</textarea>
+
+                    <div class="mcda-help">
+                        Use "benefit" when a higher value is preferred and
+                        "cost" when a lower value is preferred.
+                    </div>
+
+                </div>
+
+                <div class="mcda-actions">
+
+                    <button class="mcda-button"
+                            id="runTOPSIS"
+                            type="button">
+                        <i class="bi bi-trophy"></i>
+                        Calculate TOPSIS Ranking
+                    </button>
+
+                    <button class="mcda-button mcda-secondary"
+                            id="resetTOPSIS"
+                            type="button">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset Example
+                    </button>
+
+                </div>
+
+                <div class="mcda-result" id="topsisResult" hidden>
+
+                    <div class="mcda-result-heading">
+                        <strong>
+                            <i class="bi bi-check-circle"></i>
+                            TOPSIS Ranking Result
+                        </strong>
+
+                        <button type="button"
+                                class="mcda-button mcda-secondary"
+                                id="copyTOPSISResult">
+                            <i class="bi bi-clipboard"></i>
+                            Copy Result
+                        </button>
+                    </div>
+
+                    <div id="topsisStructuredResult"></div>
+
+                    <details class="mt-3">
+                        <summary class="small fw-bold">
+                            View complete backend response
+                        </summary>
+
+                        <pre id="topsisOutput"></pre>
+                    </details>
+
+                </div>
+
+            </section>
+
+            <!-- NOTICE -->
+            <div class="mcda-note">
+                <strong>
+                    <i class="bi bi-info-circle"></i>
+                    Decision-support notice
+                </strong>
+
+                <br>
+
+                AHP and TOPSIS results are mathematical decision-support
+                outputs. They do not establish guilt, verify allegations
+                or replace authorized investigation and human review.
+                Use appropriately validated criteria and input data.
+                A ranking represents the supplied mathematical inputs,
+                not a legal conclusion or proof of a connection between cases.
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/assets/js/mcda.js"></script>
+
+</body>
+</html>

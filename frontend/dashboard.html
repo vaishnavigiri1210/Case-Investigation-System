@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Police Investigation System | Dashboard</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/assets/css/ui-shell.css">
+    <link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-user .user-avatar {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background: #e8edf4;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<script src="/assets/js/app.js"></script>
+
+<div class="dashboard-layout" id="dashboardLayout">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">⚖</div>
+            <div>
+                <strong>POLICE SYSTEM</strong>
+                <small>Investigation Portal</small>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <img
+                src="/assets/images/default-avatar.svg"
+                alt="Profile Photo"
+                class="user-avatar"
+                id="sidebarAvatar"
+            >
+
+            <div>
+                <strong id="sidebarName">Loading...</strong>
+                <small id="sidebarRole">User</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <span class="nav-heading">MAIN MENU</span>
+
+            <a href="/pages/dashboard.html" class="nav-link active">
+                <span>▦</span>
+                Dashboard
+            </a>
+
+            <a href="/pages/profile.html" class="nav-link">
+                <span>♙</span>
+                My Profile
+            </a>
+
+            <a href="/pages/fir_management.html" class="nav-link" data-permission="firs">
+                <span>▤</span>
+                FIR Management
+            </a>
+
+            <a href="/pages/person_management.html" class="nav-link">
+                <span>♙</span>
+                Person Records
+            </a>
+
+            <a href="/pages/evidence_management.html" class="nav-link">
+                <span>▣</span>
+                Evidence Management
+            </a>
+
+            <a href="/pages/case_linking.html" class="nav-link" data-permission="linking">
+                <span>⇄</span>
+                Case Linking
+            </a>
+
+            <a href="/pages/graph_analysis.html" class="nav-link" data-permission="graph">
+                <span>⌘</span>
+                Graph Analysis
+            </a>
+            <a href="/math_intelligence.html" class="nav-link">
+    <i class="bi bi-diagram-3"></i>
+    Mathematical & Intelligence Lab
+</a>
+
+            <a href="/pages/coordination.html" class="nav-link" data-permission="tasks">
+                <span>☷</span>
+                Coordination & Tasks
+            </a>
+
+            <a
+                href="/pages/investigation_chain_builder.html"
+                class="nav-link"
+                data-permission="investigation_chain"
+            >
+                <span>⌘</span>
+                Investigation Chain Builder
+            </a>
+
+            <a
+                href="/pages/investigation_timeline.html"
+                class="nav-link"
+                data-permission="investigation_timeline"
+            >
+                <span>◷</span>
+                Investigation Timeline
+            </a>
+
+            <span class="nav-heading admin-heading">ADMINISTRATION</span>
+
+            <a
+                href="/pages/station_management.html"
+                class="nav-link"
+                data-permission="stations"
+            >
+                <span>⌂</span>
+                Police Stations
+            </a>
+            <a
+                href="/pages/officer_management.html"
+                class="nav-link"
+                data-permission="officers"
+            >
+                <span>♙</span>
+                Officer Management
+            </a>
+
+            <a href="#" class="nav-link" data-permission="reports">
+                <span>▥</span>
+                Reports
+            </a>
+
+            <a
+                href="/pages/account_management.html"
+                class="nav-link"
+                data-permission="accounts"
+            >
+                <span>♙</span>
+                Account & Personnel Registration
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button id="logoutButton" class="logout-button">
+                ↪ Logout
+            </button>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOPBAR -->
+        <header class="dashboard-topbar">
+
+            <div>
+                <span class="topbar-label">POLICE INVESTIGATION PORTAL</span>
+                <h2 id="topbarTitle">Dashboard</h2>
+            </div>
+
+            <div class="topbar-right">
+                <span class="role-pill" id="rolePill">LOADING</span>
+
+                <button id="refreshButton" class="refresh-button">
+                    ↻ Refresh
+                </button>
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <span class="section-eyebrow" id="welcomeEyebrow">
+                    SYSTEM OVERVIEW
+                </span>
+
+                <h1 id="welcomeTitle">Welcome</h1>
+
+                <p id="welcomeDescription">
+                    Loading your dashboard...
+                </p>
+            </div>
+
+            <div class="welcome-date" id="welcomeDate"></div>
+
+        </section>
+
+
+        <!-- ERROR MESSAGE -->
+        <div id="dashboardError" class="dashboard-error" hidden></div>
+
+
+        <!-- STATISTICS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2 id="overviewHeading">Dashboard Overview</h2>
+                    <p id="overviewDescription">Live database statistics</p>
+                </div>
+
+                <span class="live-indicator">● LIVE DATA</span>
+
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+
+                <div class="loading-card">
+                    Loading statistics...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STATION-WISE FIR BREAKDOWN -->
+        <section class="dashboard-section" id="stationBreakdownSection">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Station-wise FIR Statistics</h2>
+                    <p>Live FIR count from the database</p>
+                </div>
+
+            </div>
+
+            <div class="table-container">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Station Code</th>
+                            <th>Police Station</th>
+                            <th>District</th>
+                            <th>Total FIRs</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="stationBreakdownBody">
+
+                        <tr>
+                            <td colspan="5">Loading station statistics...</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT FIR RECORDS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2 id="activityHeading">Recent FIR Records</h2>
+                    <p>Latest records from your authorized data scope</p>
+                </div>
+
+            </div>
+
+            <div class="table-container">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>FIR Number</th>
+                            <th>Case Title</th>
+                            <th>Police Station</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentFirsBody">
+
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                Loading FIR records...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>Access your available investigation modules</p>
+                </div>
+
+            </div>
+
+            <!-- dashboard.js generates role-specific action cards -->
+            <div class="quick-actions" id="quickActions">
+
+                <div class="loading-card">
+                    Loading available modules...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+
+            Police Investigation System
+
+            <span id="lastUpdated">
+                Waiting for data...
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- EXISTING SCRIPTS -->
+<script src="/assets/js/dashboard.js"></script>
+<script src="/assets/js/profile.js"></script>
+
+</body>
+</html>

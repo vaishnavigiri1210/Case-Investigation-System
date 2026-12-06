@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Court Tracking | Police Case Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <style>
+        :root {
+            --court-primary: #244b78;
+            --court-dark: #173653;
+            --court-bg: #f4f7fb;
+            --court-border: #e5eaf1;
+        }
+
+        body {
+            background: var(--court-bg);
+            color: #263449;
+        }
+
+        .court-page {
+            padding: 28px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .court-header {
+            background: linear-gradient(115deg, #173653, #2e6494);
+            color: #fff;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(23, 54, 83, .12);
+        }
+
+        .court-header h2 {
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .court-header p {
+            margin: 0;
+            color: #dbe8f5;
+        }
+
+        .court-stat {
+            background: #fff;
+            border: 1px solid var(--court-border);
+            border-radius: 14px;
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 3px 12px rgba(20, 45, 75, .035);
+        }
+
+        .court-stat .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 20px;
+            background: #eaf2fb;
+            color: var(--court-primary);
+        }
+
+        .court-stat .stat-label {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .court-stat .stat-value {
+            font-size: 27px;
+            font-weight: 750;
+            color: #20344d;
+        }
+
+        .court-panel {
+            background: #fff;
+            border: 1px solid var(--court-border);
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 22px;
+            box-shadow: 0 3px 12px rgba(20, 45, 75, .035);
+        }
+
+        .court-panel-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #20344d;
+        }
+
+        .court-muted {
+            color: #7b8798;
+            font-size: 13px;
+        }
+
+        .court-btn {
+            background: var(--court-primary);
+            color: #fff;
+            border: 0;
+        }
+
+        .court-btn:hover {
+            background: var(--court-dark);
+            color: #fff;
+        }
+
+        .table thead th {
+            color: #66758a;
+            background: #f7f9fc;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--court-border);
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pending { background: #fff2d8; color: #986600; }
+        .status-active { background: #e4f0ff; color: #245a91; }
+        .status-success { background: #e2f5e9; color: #237344; }
+        .status-danger { background: #fde8e8; color: #a73535; }
+        .status-neutral { background: #edf0f4; color: #586579; }
+
+        .detail-section {
+            border: 1px solid var(--court-border);
+            border-radius: 12px;
+            padding: 17px;
+            margin-bottom: 16px;
+        }
+
+        .detail-section h6 {
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: #263e5a;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #263449;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            color: #8390a1;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .nav-tabs .nav-link {
+            color: #66758a;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--court-primary);
+            border-bottom: 2px solid var(--court-primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #8290a2;
+            padding: 32px 12px;
+        }
+
+        .empty-state i {
+            font-size: 30px;
+            display: block;
+            margin-bottom: 9px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #526176;
+        }
+
+        .form-control, .form-select {
+            border-color: #dce3ec;
+            font-size: 13px;
+            padding: 10px 12px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #7198c0;
+            box-shadow: 0 0 0 .2rem rgba(36, 75, 120, .10);
+        }
+
+        .modal-header {
+            background: #f7f9fc;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            color: #20344d;
+        }
+
+        .action-btn {
+            border: 1px solid #dce4ee;
+            background: #fff;
+            color: #385574;
+            border-radius: 7px;
+            padding: 5px 9px;
+        }
+
+        .action-btn:hover {
+            background: #edf4fb;
+        }
+
+        #pageAlert {
+            position: fixed;
+            top: 18px;
+            right: 20px;
+            z-index: 3000;
+            width: min(420px, calc(100% - 40px));
+        }
+
+        .loading-row {
+            color: #8290a2;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .court-page { padding: 14px; }
+            .court-header { padding: 20px; }
+            .court-panel { padding: 15px; }
+        }
+    </style>
+
+<link rel="stylesheet" href="/assets/css/ui-shell.css">
+</head>
+
+<body>
+<script src="/assets/js/app.js"></script>
+
+<div id="pageAlert"></div>
+
+<main class="court-page">
+
+    <!-- Header -->
+    <section class="court-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="small mb-2">
+                    <i class="bi bi-shield-check me-1"></i>
+                    POLICE CASE MANAGEMENT SYSTEM
+                </div>
+                <h2><i class="bi bi-bank2 me-2"></i>Court Tracking</h2>
+                <p>Manage court cases, hearings, attendance and legal documents.</p>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="/pages/dashboard.html" class="btn btn-light btn-sm">
+                    <i class="bi bi-grid me-1"></i> Dashboard
+                </a>
+                <button class="btn btn-outline-light btn-sm" id="refreshBtn">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </button>
+                <button class="btn btn-light btn-sm fw-semibold" id="newCaseBtn">
+                    <i class="bi bi-plus-lg me-1"></i> New Court Case
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="row g-3" id="courtStats">
+        <div class="col-6 col-lg-3">
+            <div class="court-stat">
+                <div class="stat-icon"><i class="bi bi-folder2-open"></i></div>
+                <div class="stat-label">Total Court Cases</div>
+                <div class="stat-value" id="statTotal">—</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="court-stat">
+                <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-label">Pending Cases</div>
+                <div class="stat-value" id="statPending">—</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="court-stat">
+                <div class="stat-icon"><i class="bi bi-calendar-event"></i></div>
+                <div class="stat-label">Upcoming Hearings</div>
+                <div class="stat-value" id="statHearings">—</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="court-stat">
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-label">Disposed Cases</div>
+                <div class="stat-value" id="statDisposed">—</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Court Cases -->
+    <section class="court-panel">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div>
+                <div class="court-panel-title">Court Case Registry</div>
+                <div class="court-muted">View and manage registered court cases.</div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <input type="search" class="form-control form-control-sm" id="caseSearch"
+                       placeholder="Search case..." style="width:210px;">
+                <select class="form-select form-select-sm" id="statusFilter" style="width:175px;">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING_FILING">Pending Filing</option>
+                    <option value="FILED">Filed</option>
+                    <option value="UNDER_TRIAL">Under Trial</option>
+                    <option value="DISPOSED">Disposed</option>
+                    <option value="TRANSFERRED">Transferred</option>
+                    <option value="WITHDRAWN">Withdrawn</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Case Number</th>
+                    <th>Case Title</th>
+                    <th>Court</th>
+                    <th>Filing Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="casesTableBody">
+                <tr><td colspan="6" class="loading-row">Loading court cases...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="court-muted mt-3" id="caseCount">Loading records...</div>
+    </section>
+
+    <!-- Selected Case Details -->
+    <section class="court-panel" id="caseDetailsPanel" hidden>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <div class="court-panel-title">Court Case Details</div>
+                <div class="court-muted" id="selectedCaseSubtitle">Select a case to view details.</div>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm" id="editCaseBtn">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" id="closeDetailsBtn">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="caseOverview" class="detail-section"></div>
+
+        <ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto" id="caseTabs">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#hearingsTab">Hearings</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#attendanceTab">Attendance</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#documentsTab">Documents</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#timelineTab">Timeline</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#firTab">Linked FIRs</button></li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- Hearings -->
+            <div class="tab-pane fade show active" id="hearingsTab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="court-panel-title">Hearing Schedule</div>
+                    <button class="btn court-btn btn-sm" id="addHearingBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Add Hearing
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>No.</th><th>Date</th><th>Time</th><th>Purpose</th><th>Status</th><th>Next Date</th><th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="hearingsTableBody">
+                        <tr><td colspan="7" class="loading-row">Select a case.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Attendance -->
+            <div class="tab-pane fade" id="attendanceTab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="court-panel-title">Hearing Attendance</div>
+                    <button class="btn court-btn btn-sm" id="addAttendanceBtn">
+                        <i class="bi bi-plus-lg me-1"></i> Record Attendance
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Participant</th><th>Type</th><th>Hearing</th><th>Attendance</th><th>Summons</th><th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                        <tr><td colspan="6" class="loading-row">Select a case.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Documents -->
+            <div class="tab-pane fade" id="documentsTab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="court-panel-title">Court Documents</div>
+                    <button class="btn court-btn btn-sm" id="uploadDocumentBtn">
+                        <i class="bi bi-cloud-upload me-1"></i> Upload Document
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Document</th><th>Type</th><th>Date</th><th>Uploaded</th><th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="documentsTableBody">
+                        <tr><td colspan="5" class="loading-row">Select a case.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="tab-pane fade" id="timelineTab">
+                <div class="court-panel-title mb-3">Case Timeline</div>
+                <div id="timelineContainer">
+                    <div class="empty-state">Select a case to view its timeline.</div>
+                </div>
+            </div>
+
+            <!-- FIR Mapping -->
+            <div class="tab-pane fade" id="firTab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="court-panel-title">Linked FIR Records</div>
+                    <button class="btn court-btn btn-sm" id="mapFirBtn">
+                        <i class="bi bi-link-45deg me-1"></i> Map FIRs
+                    </button>
+                </div>
+                <div id="linkedFirContainer">
+                    <div class="empty-state">Select a case to view linked FIRs.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Create/Edit Court Case Modal -->
+<div class="modal fade" id="caseModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="caseForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="caseModalTitle">Register Court Case</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="courtCaseId">
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Case Number *</label>
+                            <input class="form-control" id="caseNumber" required maxlength="100">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Case Title *</label>
+                            <input class="form-control" id="caseTitle" required maxlength="255">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Court Name *</label>
+                            <input class="form-control" id="courtName" required maxlength="200">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Court Type</label>
+                            <select class="form-select" id="courtType">
+                                <option value="OTHER">Other</option>
+                                <option value="DISTRICT_COURT">District Court</option>
+                                <option value="SESSIONS_COURT">Sessions Court</option>
+                                <option value="HIGH_COURT">High Court</option>
+                                <option value="SUPREME_COURT">Supreme Court</option>
+                                <option value="MAGISTRATE_COURT">Magistrate Court</option>
+                                <option value="SPECIAL_COURT">Special Court</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">District</label>
+                            <input class="form-control" id="courtDistrict">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">State</label>
+                            <input class="form-control" id="courtState" value="Maharashtra">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Courtroom Number</label>
+                            <input class="form-control" id="courtroomNumber">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Judge Name</label>
+                            <input class="form-control" id="judgeName">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Prosecutor Name</label>
+                            <input class="form-control" id="prosecutorName">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Filing Date</label>
+                            <input type="date" class="form-control" id="filingDate">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Judgment Date</label>
+                            <input type="date" class="form-control" id="judgmentDate">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Case Status</label>
+                            <select class="form-select" id="caseStatus">
+                                <option value="PENDING_FILING">Pending Filing</option>
+                                <option value="FILED">Filed</option>
+                                <option value="UNDER_TRIAL">Under Trial</option>
+                                <option value="DISPOSED">Disposed</option>
+                                <option value="TRANSFERRED">Transferred</option>
+                                <option value="WITHDRAWN">Withdrawn</option>
+                                <option value="CLOSED">Closed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Final Outcome</label>
+                            <select class="form-select" id="finalOutcome">
+                                <option value="NOT_DECIDED">Not Decided</option>
+                                <option value="CONVICTED">Convicted</option>
+                                <option value="ACQUITTED">Acquitted</option>
+                                <option value="PARTLY_CONVICTED">Partly Convicted</option>
+                                <option value="DISMISSED">Dismissed</option>
+                                <option value="WITHDRAWN">Withdrawn</option>
+                                <option value="TRANSFERRED">Transferred</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Remarks</label>
+                            <textarea class="form-control" id="caseRemarks" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn court-btn" id="saveCaseBtn">
+                        <i class="bi bi-check2-circle me-1"></i> Save Court Case
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Hearing Modal -->
+<div class="modal fade" id="hearingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="hearingForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Court Hearing</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Hearing Date *</label>
+                        <input type="date" class="form-control" id="hearingDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hearing Time</label>
+                        <input type="time" class="form-control" id="hearingTime">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Purpose *</label>
+                        <input class="form-control" id="hearingPurpose" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Courtroom Number</label>
+                        <input class="form-control" id="hearingCourtroom">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Presiding Judge</label>
+                        <input class="form-control" id="hearingJudge">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hearing Status</label>
+                        <select class="form-select" id="hearingStatus">
+                            <option value="SCHEDULED">Scheduled</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="POSTPONED">Postponed</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hearing Outcome</label>
+                        <textarea class="form-control" id="hearingOutcome" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Next Hearing Date</label>
+                        <input type="date" class="form-control" id="nextHearingDate">
+                    </div>
+                    <div>
+                        <label class="form-label">Remarks</label>
+                        <textarea class="form-control" id="hearingRemarks" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn court-btn">Save Hearing</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Modal -->
+<div class="modal fade" id="attendanceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="attendanceForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Record Attendance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Hearing *</label>
+                        <select class="form-select" id="attendanceHearing" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Participant Type *</label>
+                        <select class="form-select" id="participantType" required>
+                            <option value="OFFICER">Officer</option>
+                            <option value="WITNESS">Witness</option>
+                            <option value="PROSECUTOR">Prosecutor</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Participant Name *</label>
+                        <input class="form-control" id="participantName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Attendance Status</label>
+                        <select class="form-select" id="attendanceStatus">
+                            <option value="NOT_RECORDED">Not Recorded</option>
+                            <option value="PRESENT">Present</option>
+                            <option value="ABSENT">Absent</option>
+                            <option value="EXCUSED">Excused</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Summons Status</label>
+                        <select class="form-select" id="summonsStatus">
+                            <option value="UNKNOWN">Unknown</option>
+                            <option value="NOT_REQUIRED">Not Required</option>
+                            <option value="ISSUED">Issued</option>
+                            <option value="SERVED">Served</option>
+                            <option value="NOT_SERVED">Not Served</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Remarks</label>
+                        <textarea class="form-control" id="attendanceRemarks" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn court-btn">Save Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Document Upload Modal -->
+<div class="modal fade" id="documentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="documentForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Court Document</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Document Title *</label>
+                        <input class="form-control" id="documentTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Document Type</label>
+                        <select class="form-select" id="documentType">
+                            <option value="OTHER">Other</option>
+                            <option value="COURT_ORDER">Court Order</option>
+                            <option value="SUMMONS">Summons</option>
+                            <option value="WARRANT">Warrant</option>
+                            <option value="CHARGE_SHEET">Charge Sheet</option>
+                            <option value="JUDGMENT">Judgment</option>
+                            <option value="BAIL_ORDER">Bail Order</option>
+                            <option value="NOTICE">Notice</option>
+                            <option value="APPLICATION">Application</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Related Hearing</label>
+                        <select class="form-select" id="documentHearing">
+                            <option value="">Not linked to a specific hearing</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Document Date</label>
+                        <input type="date" class="form-control" id="documentDate">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select File *</label>
+                        <input type="file" class="form-control" id="documentFile" required
+                               accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                        <div class="court-muted mt-1">Allowed formats depend on server-side upload validation.</div>
+                    </div>
+                    <div>
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="documentDescription" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn court-btn" id="uploadDocumentSubmit">
+                        <i class="bi bi-cloud-upload me-1"></i> Upload
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- FIR Mapping Modal -->
+<div class="modal fade" id="firMappingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="firMappingForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Link FIRs to Court Case</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="court-muted">Select FIR records to associate with this court case. Access is subject to your station permissions.</p>
+                    <div id="firOptionsContainer" class="border rounded p-3" style="max-height:350px; overflow:auto;">
+                        Loading FIR options...
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn court-btn">Link Selected FIRs</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/court.js"></script>
+</body>
+</html>
